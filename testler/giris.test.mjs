@@ -42,3 +42,11 @@ test('personel başvurusu telefon kartla eşleşirse onaylanır; ret hesabı ve 
   const u = await ek('b2', await veri('danisma', { telefon: '05000020012' })); const b = (await liste())[0]; assert.equal(b.eslesen, 'DEMO Danışma 2'); await q('yonetici', 'select basvuru_karar($1,true)', [b.id]); assert.equal((await db.query('select p.ad from personel p join profiller x on x.personel_id=p.id where x.id=$1', [u])).rows[0].ad, 'DEMO Danışma 2')
   const u2 = await ek('b3', await veri('kapici', { telefon: '05420000001' })); const c = (await liste())[0]; await hata(q('yonetici', 'select basvuru_karar($1,true)', [c.id]), /personel kartı yok/); await q('yonetici', 'select basvuru_karar($1,false)', [c.id]); assert.equal((await db.query('select 1 from auth.users where id=$1', [u2])).rows.length, 0); assert.equal((await liste()).length, 0)
 })
+test('e-postayla giriş: başvurudaki, karttaki ve hesaptaki adres bulunur; başka ekranda bulunmaz', async () => {
+  const ara = (t, e) => servis('select * from giris_adaylari($1,$2)', [t, e]).then(r => r.length)
+  assert.equal(await ara('Danisma@Demo.test', 'danisma'), 1); assert.equal(await ara('danisma@demo.test', 'sakin'), 0); assert.equal(await ara('yok@demo.test', 'danisma'), 0); assert.equal(await ara('yonetici@demo.test', 'yonetici'), 1); assert.equal(await ara('yonetici@demo.test', 'danisma'), 0)
+  await hata(servis('select basvuru_denetle($1)', [JSON.stringify(await veri('sakin', { telefon: '05430000009', eposta: 'bozuk' }))]), /E-posta/)
+  const u = await kullanici('b9'); await servis('select basvuru_ekle($1,$2)', [u, JSON.stringify(await veri('sakin', { telefon: '05430000009', eposta: 'Zeynep@Ornek.com' }))]); assert.equal(await ara('zeynep@ornek.com', 'sakin'), 0, 'onaydan önce')
+  await q('yonetici', 'select basvuru_karar((select id from basvurular()),true)'); assert.equal(await ara('zeynep@ornek.com', 'sakin'), 1); assert.equal(await ara('05430000009', 'sakin'), 1)
+  await db.query("update profiller set telefon='0532 000 11 22' where rol='yonetici'"); assert.equal(await ara('5320001122', 'yonetici'), 1); assert.equal((await q('yonetici', 'select ben() b'))[0].b.telefon, '0532 000 11 22')
+})

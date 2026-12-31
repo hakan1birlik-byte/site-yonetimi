@@ -26,7 +26,7 @@ Adımları sırayla yapın. Ücretsiz planlar başlangıç için yeterlidir. Hi�
 ## 2. Tabloları kurun
 
 1. Supabase'de **SQL Editor** ekranını açın.
-2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1500_telefonla_giris.sql` ile bitirin.
+2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1600_eposta_ile_giris.sql` ile bitirin.
 3. Her dosyanın tamamını kopyalayıp yapıştırın ve **Run** deyin. "Success" görmeden sonrakine geçmeyin. Hata çıkarsa durun ve hata metnini bana gönderin.
 
 ## 3. Yönetici hesabını açın
@@ -76,7 +76,7 @@ Bu işlev, uygulama içinden sakin ve personel hesabı açmanızı sağlar.
 ## 8. Hesapları açın
 
 1. Önce **Personel ve Vardiya > Personel kartları** ekranından personeli ekleyin.
-2. Sakin ve personel giriş ekranındaki **Kayıt ol** ile başvurur; siz **Sakinler** ekranından onaylarsınız. İsterseniz **Ayarlar > Kullanıcılar > Hesap aç** ile hesabı kendiniz açıp geçici şifre verin. Girişte kişinin kartındaki cep telefonu kullanılır; yönetici e-postayla girer.
+2. Sakin ve personel giriş ekranındaki **Kayıt ol** ile başvurur; siz **Sakinler** ekranından onaylarsınız. İsterseniz **Ayarlar > Kullanıcılar > Hesap aç** ile hesabı kendiniz açıp geçici şifre verin. Girişte cep telefonu veya kayıtlı e-posta kullanılır.
 3. Telefonda siteyi açıp tarayıcı menüsünden **Ana ekrana ekle** derseniz uygulama gibi açılır.
 
 Şifresini unutan kişiye **Ayarlar > Kullanıcılar > Yeni şifre** ile yenisini verin. Kendi şifrenizi unutursanız Supabase'de **Authentication > Users** ekranından yenileyin. İki adımlı giriş kullandığınız telefonu kaybederseniz aynı ekranda hesabınızı açıp doğrulama uygulaması kaydını (MFA factor) kaldırın.
