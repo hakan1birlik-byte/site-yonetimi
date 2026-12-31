@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { isoZaman, kurus, ondalik, paraGirdi, yerelZaman, type Satir } from '../lib/bicim'
 import { dosyaYukle, hataMetni } from '../lib/veri'
 import { useOturum } from '../lib/oturum'
@@ -64,7 +64,8 @@ export function FormAlani({ a, deger, yaz, hata }: { a: FAlan; deger: any; yaz: 
       a.tur === 'uzun' ? <textarea {...p} className="girdi" value={deger} onChange={e => yaz(e.target.value)} />
         : a.tur === 'secim' ? <select {...p} className="girdi" value={deger} onChange={e => yaz(e.target.value)}><option value="">{a.bosEtiket ?? 'Seçin'}</option>{a.secenekler!.map(s => <option key={s.deger} value={s.deger}>{s.etiket}</option>)}</select>
           : a.tur === 'dosya' ? <input {...p} type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" className="girdi file:mr-3 file:rounded-md file:border-0 file:bg-anaacik file:px-3 file:py-1.5 file:font-semibold file:text-anametin" onChange={e => yaz(e.target.files?.[0] ?? '')} />
-            : <input {...p} className="girdi" value={deger} onChange={e => yaz(e.target.value)} type={({ tarih: 'date', saat: 'time', zaman: 'datetime-local', eposta: 'email', tel: 'tel', sifre: 'password' } as Record<string, string>)[a.tur ?? ''] ?? 'text'} autoComplete={a.tur === 'sifre' ? 'new-password' : 'off'} inputMode={a.tur === 'para' || a.tur === 'sayi' ? 'decimal' : undefined} placeholder={a.tur === 'para' ? '0,00' : undefined} />
+            : a.tur === 'sifre' ? <SifreGirdi {...p} value={deger} onChange={e => yaz(e.target.value)} />
+            : <input {...p} className="girdi" value={deger} onChange={e => yaz(e.target.value)} type={({ tarih: 'date', saat: 'time', zaman: 'datetime-local', eposta: 'email', tel: 'tel' } as Record<string, string>)[a.tur ?? ''] ?? 'text'} autoComplete="off" inputMode={a.tur === 'para' || a.tur === 'sayi' ? 'decimal' : undefined} placeholder={a.tur === 'para' ? '0,00' : undefined} />
     }</Alan>
   )
 }
@@ -75,4 +76,9 @@ export const Gerekce = ({ baslik, alt, is, kapat, sonra, dugme = 'İptal et' }: 
 export function Onay({ baslik, children, is, kapat, sonra, dugme }: { baslik: string; children: ReactNode; is: () => Promise<unknown>; kapat: () => void; sonra?: () => void; dugme: string }) {
   const { dene } = useBildir(); const [b, setB] = useState(false)
   return <Pencere baslik={baslik} kapat={kapat} ayak={<><Dugme onClick={kapat}>Vazgeç</Dugme><Dugme tur="tehlike" bekliyor={b} onClick={async () => { setB(true); if (await dene(is, 'İşlem tamamlandı.')) { sonra?.(); kapat() } else setB(false) }}>{dugme}</Dugme></>}>{children}</Pencere>
+}
+
+function SifreGirdi(p: InputHTMLAttributes<HTMLInputElement>) {
+  const [acik, setAcik] = useState(false)
+  return <div className="flex gap-2"><input {...p} className="girdi min-w-0 flex-1" type={acik ? 'text' : 'password'} autoComplete="new-password" autoCapitalize="none" spellCheck={false} /><Dugme type="button" aria-pressed={acik} onClick={() => setAcik(!acik)}>{acik ? 'Gizle' : 'Göster'}</Dugme></div>
 }
