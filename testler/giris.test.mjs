@@ -40,7 +40,7 @@ test('sakin başvurusu: onaysız hesap çalışmaz, onayla sakin eklenir ve onay
 test('personel başvurusu telefon kartla eşleşirse onaylanır; ret hesabı ve bilgileri siler', async () => {
   const ek = async (n, p) => { const u = await kullanici(n); await servis('select basvuru_ekle($1,$2)', [u, JSON.stringify(p)]); return u }, liste = () => q('yonetici', 'select * from basvurular()')
   const u = await ek('b2', await veri('danisma', { telefon: '05000020012' })); const b = (await liste())[0]; assert.equal(b.eslesen, 'DEMO Danışma 2'); await q('yonetici', 'select basvuru_karar($1,true)', [b.id]); assert.equal((await db.query('select p.ad from personel p join profiller x on x.personel_id=p.id where x.id=$1', [u])).rows[0].ad, 'DEMO Danışma 2')
-  const u2 = await ek('b3', await veri('kapici', { telefon: '05420000001' })); const c = (await liste())[0]; await hata(q('yonetici', 'select basvuru_karar($1,true)', [c.id]), /personel kartı yok/); await q('yonetici', 'select basvuru_karar($1,false)', [c.id]); assert.equal((await db.query('select 1 from auth.users where id=$1', [u2])).rows.length, 0); assert.equal((await liste()).length, 0)
+  const u2 = await ek('b3', await veri('kapici', { telefon: '05420000001' })); const c = (await liste())[0]; await q('yonetici', 'select basvuru_karar($1,false)', [c.id]); assert.equal((await db.query('select 1 from auth.users where id=$1', [u2])).rows.length, 0); assert.equal((await liste()).length, 0)
 })
 test('e-postayla giriş: başvurudaki, karttaki ve hesaptaki adres bulunur; başka ekranda bulunmaz', async () => {
   const ara = (t, e) => servis('select * from giris_adaylari($1,$2)', [t, e]).then(r => r.length)
@@ -49,4 +49,11 @@ test('e-postayla giriş: başvurudaki, karttaki ve hesaptaki adres bulunur; baş
   const u = await kullanici('b9'); await servis('select basvuru_ekle($1,$2)', [u, JSON.stringify(await veri('sakin', { telefon: '05430000009', eposta: 'Zeynep@Ornek.com' }))]); assert.equal(await ara('zeynep@ornek.com', 'sakin'), 0, 'onaydan önce')
   await q('yonetici', 'select basvuru_karar((select id from basvurular()),true)'); assert.equal(await ara('zeynep@ornek.com', 'sakin'), 1); assert.equal(await ara('05430000009', 'sakin'), 1)
   await db.query("update profiller set telefon='0532 000 11 22' where rol='yonetici'"); assert.equal(await ara('5320001122', 'yonetici'), 1); assert.equal((await q('yonetici', 'select ben() b'))[0].b.telefon, '0532 000 11 22')
+})
+test('kartı olmayan personel onaylanır: yeni kart açılır veya seçilen karta bağlanır', async () => {
+  const ek = async (n, p) => { const u = await kullanici(n); await servis('select basvuru_ekle($1,$2)', [u, JSON.stringify(p)]); return [u, (await q('yonetici', 'select id from basvurular()'))[0].id] }, kart = u => db.query('select p.* from personel p join profiller x on x.personel_id=p.id where x.id=$1', [u]).then(r => r.rows[0]), ara = t => servis('select * from giris_adaylari($1,$2)', [t, 'danisma']).then(r => r.length)
+  const [u, b] = await ek('p1', await veri('danisma', { ad: 'Hakan', soyad: 'Yeni', telefon: '05440000001' })); await q('yonetici', 'select basvuru_karar($1,true)', [b]); const k1 = await kart(u); assert.equal(k1.ad, 'Hakan Yeni'); assert.equal(k1.gorev, 'danisma'); assert.equal(await ara('05440000001'), 1)
+  const d4 = (await db.query("select id from personel where ad='DEMO Danışma 4'")).rows[0].id, kp = (await db.query("select id from personel where gorev='kapici'")).rows[0].id
+  const [u2, b2] = await ek('p2', await veri('danisma', { telefon: '05440000002' })); await hata(q('yonetici', 'select basvuru_karar($1,true,$2)', [b2, kp]), /uygun değil/); await hata(q('yonetici', 'select basvuru_karar($1,true,$2)', [b2, k1.id]), /zaten hesabı var/)
+  await q('yonetici', 'select basvuru_karar($1,true,$2)', [b2, d4]); const k2 = await kart(u2); assert.equal(k2.id, d4); assert.equal(k2.telefon, '0544 000 00 02'); assert.equal(await ara('05440000002'), 1)
 })

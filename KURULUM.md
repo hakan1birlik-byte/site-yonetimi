@@ -26,7 +26,7 @@ Adımları sırayla yapın. Ücretsiz planlar başlangıç için yeterlidir. Hi�
 ## 2. Tabloları kurun
 
 1. Supabase'de **SQL Editor** ekranını açın.
-2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1600_eposta_ile_giris.sql` ile bitirin.
+2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1700_personel_onayi.sql` ile bitirin.
 3. Her dosyanın tamamını kopyalayıp yapıştırın ve **Run** deyin. "Success" görmeden sonrakine geçmeyin. Hata çıkarsa durun ve hata metnini bana gönderin.
 
 ## 3. Yönetici hesabını açın
