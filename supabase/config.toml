@@ -1,0 +1,7 @@
+project_id = "site-yonetimi"
+
+[auth]
+enable_signup = false
+
+[functions.kullanici-yonet]
+verify_jwt = false # Yetkiyi işlev kendisi, çağıranın oturumuyla veritabanından denetler

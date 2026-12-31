@@ -1,0 +1,19 @@
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { bugun, tarih, type Satir } from '../lib/bicim'
+import { daireAdi, useDaireler } from '../lib/ortak'
+import { useOturum } from '../lib/oturum'
+import { cagir, degistir, ekle, oku, useVeri } from '../lib/veri'
+import { FormPencere } from '../ui/form'
+import { Tablo } from '../ui/tablo'
+import { Baslik, Bos, Dugme, Durumlu, IsDugme, Kart, Rozet } from '../ui/temel'
+
+export function Rezervasyon() {
+  const { ben, ayar } = useOturum(), dr = useDaireler(); const v = useVeri(async () => { const [a, r, d] = await Promise.all([oku('ortak_alanlar', q => q.order('ad')), oku('rezervasyonlar', q => q.gte('tarih', bugun()).order('tarih').order('baslangic')), cagir<Satir[]>('dolu_saatler', { p_bas: bugun() })]); return { a, r, d } }); const [p, setP] = useState<Satir | null>(null)
+  if (!ayar.rezervasyon?.aktif) return <Kart><Bos baslik="Rezervasyon kapalı.">Yönetici, Ayarlar ekranından açabilir.</Bos></Kart>
+  return <><Baslik eylem={<>{ben.rol === 'yonetici' && <Dugme onClick={() => setP({ t: 'alan' })}>Ortak alan ekle</Dugme>}<Dugme tur="ana" simge={Plus} onClick={() => setP({ t: 'rez' })}>Rezervasyon yap</Dugme></>}>Rezervasyon</Baslik><Durumlu v={v}>{({ a, r, d }) => { const ad = new Map(a.map(x => [x.id, x.ad])); return <div className="space-y-5">
+    <Kart dolgu={false} baslik="Rezervasyonlar"><Tablo satirlar={r} bos="Yaklaşan rezervasyon yok." kolonlar={[{ baslik: 'Alan', deger: x => ad.get(x.alan_id) }, { baslik: 'Tarih', deger: x => x.tarih, tur: 'tarih' }, { baslik: 'Saat', deger: x => `${x.baslangic.slice(0, 5)} – ${x.bitis.slice(0, 5)}` }, { baslik: 'Daire', deger: x => daireAdi(dr.bul.get(x.daire_id)) }, { baslik: 'Durum', deger: x => x.durum, hucre: x => <Rozet d={x.durum} /> }]} islem={x => x.durum === 'aktif' && <IsDugme boy="kucuk" is={() => degistir('rezervasyonlar', x.id, { durum: 'iptal' })} basari="Rezervasyon iptal edildi." sonra={v.yenile}>İptal et</IsDugme>} /></Kart>
+    <div className="grid gap-5 md:grid-cols-2">{a.filter(x => x.aktif || ben.rol === 'yonetici').map(x => <Kart key={x.id} baslik={x.ad} eylem={ben.rol === 'yonetici' && <Dugme boy="kucuk" onClick={() => setP({ t: 'alan', x })}>Düzenle</Dugme>}>{x.kurallar && <p className="mb-3 whitespace-pre-line text-soluk">{x.kurallar}</p>}<p className="font-medium">Dolu saatler</p>{d.filter(q => q.alan_id === x.id).slice(0, 10).map((q, i) => <p key={i} className="tabular-nums">{tarih(q.tarih)} {q.baslangic.slice(0, 5)} – {q.bitis.slice(0, 5)}</p>)}{!d.some(q => q.alan_id === x.id) && <p className="text-soluk">Bütün saatler boş.</p>}</Kart>)}</div>
+    {p?.t === 'alan' && <FormPencere baslik={p.x ? 'Alanı düzenle' : 'Ortak alan ekle'} ilk={p.x ?? { aktif: true }} alanlar={[{ ad: 'ad', etiket: 'Ad', zorunlu: true }, { ad: 'kurallar', etiket: 'Kurallar', tur: 'uzun' }, { ad: 'aktif', etiket: 'Kullanıma açık', tur: 'onay' }]} kaydet={x => (p.x ? degistir('ortak_alanlar', p.x.id, x) : ekle('ortak_alanlar', x))} kapat={() => setP(null)} sonra={v.yenile} />}
+    {p?.t === 'rez' && dr.veri && <FormPencere baslik="Rezervasyon yap" basari="Rezervasyon yapıldı." ilk={{ tarih: bugun(), daire_id: dr.liste.length === 1 ? dr.liste[0].id : undefined }} alanlar={[{ ad: 'alan_id', etiket: 'Alan', tur: 'secim', zorunlu: true, secenekler: a.filter(x => x.aktif).map(x => ({ deger: x.id, etiket: x.ad })) }, { ad: 'daire_id', etiket: 'Daire', tur: 'secim', zorunlu: true, secenekler: dr.secenek }, { ad: 'tarih', etiket: 'Tarih', tur: 'tarih', zorunlu: true }, { ad: 'baslangic', etiket: 'Başlangıç', tur: 'saat', zorunlu: true }, { ad: 'bitis', etiket: 'Bitiş', tur: 'saat', zorunlu: true }]} kaydet={async x => { if (x.bitis <= x.baslangic) throw new Error('Bitiş saati başlangıçtan sonra olmalı.'); await ekle('rezervasyonlar', x) }} kapat={() => setP(null)} sonra={v.yenile} />}</div> }}</Durumlu></>
+}

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@custom-variant dark (&:where(.koyu, .koyu *));
+
+:root {
+  --zemin: #f7f5f0; --yuzey: #ffffff; --yuzey-2: #f1eee7; --cizgi: #e4dfd5; --cizgi-koyu: #8d897e;
+  --metin: #1d2524; --soluk: #5f6864; --ana: #17494d; --ana-ustu: #ffffff; --ana-acik: #e0eceb; --ana-metin: #17494d;
+  --iyi: #1f6b45; --iyi-acik: #e1f0e6; --uyari: #85530b; --uyari-acik: #fbeed3; --kotu: #a62f25; --kotu-acik: #fae5e1; --notr-acik: #ebe8e1; --seri1: #1f78c4; --seri2: #c0701a;
+}
+.koyu {
+  --zemin: #121716; --yuzey: #1b2220; --yuzey-2: #242c2a; --cizgi: #323b38; --cizgi-koyu: #7f8a86;
+  --metin: #eceae4; --soluk: #a5aeaa; --ana: #7fc0bd; --ana-ustu: #0f2224; --ana-acik: #203b3c; --ana-metin: #a3d6d3;
+  --iyi: #85d3a5; --iyi-acik: #1b3527; --uyari: #edbf6c; --uyari-acik: #3b2e14; --kotu: #f39d92; --kotu-acik: #43211d; --notr-acik: #2b3331; --seri1: #3d8fd9; --seri2: #c98020;
+  color-scheme: dark;
+}
+@theme inline {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-zemin: var(--zemin); --color-yuzey: var(--yuzey); --color-yuzey2: var(--yuzey-2); --color-cizgi: var(--cizgi); --color-cizgikoyu: var(--cizgi-koyu);
+  --color-metin: var(--metin); --color-soluk: var(--soluk); --color-ana: var(--ana); --color-anaustu: var(--ana-ustu); --color-anaacik: var(--ana-acik); --color-anametin: var(--ana-metin);
+  --color-iyi: var(--iyi); --color-iyiacik: var(--iyi-acik); --color-uyari: var(--uyari); --color-uyariacik: var(--uyari-acik); --color-kotu: var(--kotu); --color-kotuacik: var(--kotu-acik); --color-notracik: var(--notr-acik);
+  --radius-kart: 14px; --radius-kontrol: 10px;
+}
+@layer base {
+  * { border-color: var(--cizgi); }
+  html { background: var(--zemin); color: var(--metin); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; min-height: 100dvh; }
+  button, [role="button"], select, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--ana); outline-offset: 2px; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(12 20 20 / .45); }
+}
+@layer components {
+  .girdi { width: 100%; min-height: 44px; border: 1px solid var(--cizgi-koyu); border-radius: var(--radius-kontrol); background: var(--yuzey); color: var(--metin); padding: 8px 12px; font-size: 16px; }
+  .girdi:disabled { background: var(--yuzey-2); color: var(--soluk); }
+  .girdi[aria-invalid="true"] { border-color: var(--kotu); }
+  textarea.girdi { min-height: 92px; }
+}
+/* Personel ekranları: düğme en az 48 px, yazı en az 16 px (kabuk.tsx html'e ekler) */
+html.calisan { --spacing: .275rem; --text-xs: 1rem; --text-sm: 1rem; }
+html.calisan body, html.calisan .text-\[15px\], html.calisan .text-\[13px\] { font-size: 16px; }
+html.calisan :is(button, select, input:not([type="checkbox"], [type="radio"])) { min-height: 48px; }
+@keyframes belir { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: belir .18s ease-out; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; animation-duration: 0s !important; } }
+@media print { .yazdirma { display: none !important; } }
