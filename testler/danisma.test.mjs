@@ -16,14 +16,26 @@ test('taslak çizelgeyi yönetici görür, danışma görmez', async () => {
   await q('yonetici', 'select vardiya_ata($1,$2,$3)', [kisi, ay, t]); const al = async (r, g = ay) => (await q(r, 'select * from danisma_cizelgesi($1,1)', [g])).find(x => x.personel_id === kisi)
   assert.equal((await al('yonetici')).durum, 'gorev'); assert.equal((await al('yonetici', '2031-03-02')).durum, 'plansiz'); assert.equal((await q('yonetici', 'select * from danisma_cizelgesi($1,1)', [ay])).filter(x => x.durum === 'hafta').length, 3); const d = await al('danisma'); assert.equal(d.durum, 'plansiz'); assert.deepEqual(d.saatler, [])
 })
-test('araç: sakin yalnızca kendi dairesine ekler, başkasını göremez ve değiştiremez; plaka düzeltilir ve tekildir', async () => {
+test('araç ve telefon: sakin ve danışma doğrudan yazamaz, yönetici onaylayınca uygulanır', async () => {
   const benim = (await q('sakin', 'select id from daireler'))[0].id, baska = (await db.query('select daire_id d from araclar where daire_id<>$1', [benim])).rows[0].d
-  await q('sakin', 'insert into araclar(daire_id,plaka,aciklama) values($1,$2,$3)', [benim, '06abç 77', 'DEMO'])
-  const a = await q('sakin', 'select * from araclar'); assert.ok(a.every(x => x.daire_id === benim)); assert.ok(a.some(x => x.plaka === '06 ABC 77'))
-  await hata(q('sakin', "insert into araclar(daire_id,plaka) values($1,'34 ZZZ 99')", [baska]), /row-level security/); await hata(q('sakin', "insert into araclar(daire_id,plaka) values($1,'06ABC77')", [benim]), /zaten kayıtlı/); await hata(q('sakin', "insert into araclar(daire_id,plaka) values($1,'ab')", [benim]), /Plakayı kontrol/)
-  assert.equal((await q('sakin', "update araclar set aciklama='x' where daire_id=$1 returning id", [baska])).length, 0); assert.equal((await q('sakin', 'delete from araclar where daire_id=$1 returning id', [baska])).length, 0); await hata(q('sakin', 'update araclar set daire_id=$1', [baska]), /permission denied/)
-  assert.ok((await q('danisma', 'select 1 from araclar')).length >= 3); assert.equal((await q('kapici', 'select 1 from araclar')).length, 0)
-  assert.equal((await q('sakin', "delete from araclar where plaka='06 ABC 77' returning id")).length, 1)
+  const iste = (r, p) => q(r, 'select degisiklik_iste(p_tur=>$1,p_daire=>$2,p_arac=>$3,p_plaka=>$4,p_telefon=>$5) id', [p.tur, p.daire ?? null, p.arac ?? null, p.plaka ?? null, p.tel ?? null]).then(x => x[0].id), karar = (id, o) => q('yonetici', "select degisiklik_karar($1,$2,'not')", [id, o])
+  const var_ = async p => (await db.query('select * from araclar where plaka=$1', [p])).rows[0]
+  for (const r of ['sakin', 'danisma', 'guvenlik', 'kapici']) {
+    await hata(q(r, "insert into araclar(daire_id,plaka) values($1,'34 ZZZ 99')", [benim]), /row-level security/)
+    assert.equal((await q(r, "update araclar set aciklama='x' returning id")).length, 0, r); assert.equal((await q(r, 'delete from araclar returning id')).length, 0, r)
+    await hata(q(r, 'select degisiklik_karar(gen_random_uuid(),true)'), /yönetici/)
+  }
+  for (const r of ['guvenlik', 'kapici']) await hata(iste(r, { tur: 'arac_ekle', daire: benim, plaka: '34 ZZZ 99' }), /yetkiniz yok/)
+  await hata(iste('sakin', { tur: 'arac_ekle', daire: baska, plaka: '34 ZZZ 99' }), /kendi daireniz/); await hata(iste('sakin', { tur: 'arac_ekle', daire: benim, plaka: 'ab' }), /Plakayı kontrol/)
+  const t1 = await iste('sakin', { tur: 'arac_ekle', daire: benim, plaka: '06abç 77' }); assert.equal(await var_('06 ABC 77'), undefined, 'onaydan önce kayıt yok')
+  await hata(iste('danisma', { tur: 'arac_ekle', daire: baska, plaka: '06ABC77' }), /onay bekleyen/); assert.equal((await q('danisma', 'select 1 from bilgi_degisiklik_talepleri')).length, 0, 'başkasının talebini görmez')
+  assert.ok(JSON.stringify((await q('yonetici', 'select yonetici_ozet() o'))[0].o.dikkat).includes('değişikliği onay bekliyor'))
+  await karar(t1, true); const a = await var_('06 ABC 77'); assert.equal(a.daire_id, benim); assert.ok(a.kisi_id); await hata(karar(t1, true), /sonuçlanmış/); assert.ok((await q('sakin', 'select 1 from araclar where id=$1', [a.id])).length)
+  const t2 = await iste('sakin', { tur: 'arac_degistir', arac: a.id, plaka: '06 ABC 78' }); await karar(t2, false); assert.ok(await var_('06 ABC 77'), 'ret hiçbir şeyi değiştirmez'); assert.equal((await q('sakin', 'select durum,karar_notu n from bilgi_degisiklik_talepleri where id=$1', [t2]))[0].n, 'not')
+  await hata(iste('sakin', { tur: 'arac_sil', arac: (await db.query('select id from araclar where daire_id=$1', [baska])).rows[0].id }), /bulunamadı/)
+  await karar(await iste('danisma', { tur: 'arac_sil', arac: a.id }), true); assert.equal(await var_('06 ABC 77'), undefined)
+  const tel = async () => (await q('sakin', 'select telefon from kisiler'))[0].telefon, once = await tel(), t3 = await iste('sakin', { tur: 'telefon', tel: '5329998877' }); assert.equal(await tel(), once); await hata(iste('danisma', { tur: 'telefon', tel: '5329998877' }), /yetkiniz yok/); await karar(t3, true); assert.equal(await tel(), '0532 999 88 77')
+  const t4 = await iste('sakin', { tur: 'arac_ekle', daire: benim, plaka: '06 GRI 11' }); await hata(q('danisma', 'select degisiklik_geri_cek($1)', [t4]), /sonuçlanmış/); await q('sakin', 'select degisiklik_geri_cek($1)', [t4]); await hata(karar(t4, true), /sonuçlanmış/)
 })
 test('misafir girişi: saat ve kaydeden sunucudan gelir, sakin giriş yapmış gibi kayıt açamaz', async () => {
   const d = (await q('sakin', 'select id from daireler'))[0].id

@@ -8,7 +8,7 @@ import { Bos, cx, Dugme, Pencere, SimgeDugme } from './temel'
 
 type M = [string, string, LucideIcon]
 const MENU: Record<string, { baslik?: string; m: M[] }[]> = {
-  yonetici: [{ m: [['/', 'Ana Ekran', Home], ['/daireler', 'Daireler', Building2]] }, { baslik: 'Para', m: [['/aidat', 'Aidat ve Borç', Banknote], ['/kasa', 'Kasa ve Gider', Wallet], ['/raporlar', 'Raporlar', FileBarChart]] },
+  yonetici: [{ m: [['/', 'Ana Ekran', Home], ['/daireler', 'Daireler', Building2], ['/sakinler', 'Sakinler', Users]] }, { baslik: 'Para', m: [['/aidat', 'Aidat ve Borç', Banknote], ['/kasa', 'Kasa ve Gider', Wallet], ['/raporlar', 'Raporlar', FileBarChart]] },
     { baslik: 'Günlük işler', m: [['/misafir-girisi', 'Misafir Girişi', UserRoundCheck], ['/danisma', 'Danışma Çizelgesi', CalendarRange], ['/talepler', 'Arıza ve İstekler', Wrench], ['/araclar', 'Araç Plakaları', Car], ['/operasyon', 'Kargo ve Olaylar', Package], ['/personel', 'Personel ve Vardiya', CalendarClock], ['/gorevler', 'Görevler', ClipboardList], ['/isitma', 'Isıtma', Flame]] },
     { baslik: 'Yönetim', m: [['/duyurular', 'Duyurular', Megaphone], ['/kurul', 'Proje ve Genel Kurul', Landmark], ['/demirbas', 'Demirbaş ve Stok', Boxes], ['/ayarlar', 'Ayarlar', Settings]] }],
   guvenlik: [{ m: [['/', 'Ana Ekran', Home], ['/misafir-girisi', 'Misafir Girişi', UserRoundCheck], ['/araclar', 'Araç Plakaları', Car], ['/operasyon', 'Kayıtlar', DoorOpen], ['/vardiyam', 'Vardiyam', CalendarClock], ['/talepler', 'Talepler', Wrench], ['/duyurular', 'Duyurular', Megaphone]] }],

@@ -54,7 +54,7 @@ test('mesai: sunucu saati, tek açık kayıt, devir notu zorunlu, personel saati
   const m = (await k(u2, 'select id from mesai_kayitlari'))[0].id; await hata(k(u2, "select mesai_duzeltme_iste($1,now()-interval '2 hours',now()+interval '1 hour','x')", [m]), /Gelecekteki/); await hata(k(u2, "select mesai_duzeltme_iste($1,now()-interval '2 hours',now()-interval '3 hours','x')", [m]), /sonra olmalı/)
   await k(u2, "select mesai_duzeltme_iste($1,now()-interval '2 hours',now(),'unuttum')", [m])
   const d = (await yon('select id from mesai_duzeltmeleri'))[0].id; await yon('select mesai_duzeltme_karar($1,true)', [d]); assert.ok((await yon('select eski_giris,durum from mesai_duzeltmeleri'))[0].eski_giris)
-  assert.equal(Number((await yon('select * from puantaj($1)', [gun()])).find(r => r.personel_id === g[1]).gercek_dk), 120)
+  assert.equal(Number((await yon('select * from puantaj($1)', [new Date(Date.now() + 36e5).toISOString().slice(0, 10)])).find(r => r.personel_id === g[1]).gercek_dk), 120)
   await yon(`select ayar_kaydet('mesai','{"qr_zorunlu":true,"gec_dk":15,"erken_giris_dk":60,"tolerans_dk":5}')`); await hata(k(u1, 'select mesai_basla(null,true)'), /QR/)
   await hata(k(u1, "select mesai_basla('YANLIS00',true)"), /süresi dolmuş/); const kod = (await yon('select qr_kodu() q'))[0].q.kod; await k(u1, 'select mesai_basla($1,true)', [kod]); await hata(k(u1, 'select qr_kodu()'), /Yetkiniz/)
 })

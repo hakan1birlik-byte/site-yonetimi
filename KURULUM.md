@@ -26,7 +26,7 @@ Adımları sırayla yapın. Ücretsiz planlar başlangıç için yeterlidir. Hi�
 ## 2. Tabloları kurun
 
 1. Supabase'de **SQL Editor** ekranını açın.
-2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1200_yonetici_karti.sql` ile bitirin.
+2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1400_yonetici_onayi.sql` ile bitirin.
 3. Her dosyanın tamamını kopyalayıp yapıştırın ve **Run** deyin. "Success" görmeden sonrakine geçmeyin. Hata çıkarsa durun ve hata metnini bana gönderin.
 
 ## 3. Yönetici hesabını açın
@@ -68,7 +68,7 @@ Bu işlev, uygulama içinden sakin ve personel hesabı açmanızı sağlar.
 ## 7. İlk ayarlar
 
 1. Siteye girin, **Hesabım** ekranından **İki adımlı girişi aç** deyin.
-2. **Daireler > Excel'den yükle** ile daireleri ve kişileri aktarın. Örnek dosyayı aynı pencereden indirebilirsiniz.
+2. **Sakinler > Excel'den yükle** ile ad, soyad, daire no, cep no ve plakaları aktarın. Şablon 1–81 daire numarasıyla hazır iner; eksik daireler yüklerken açılır. m² ve arsa payını **Daireler** ekranından girin.
 3. **Aidat ve Borç > Borçlandır** ekranından eski borçları aktarın.
 4. **Kasa ve Gider > Hesap ve tedarikçiler** ekranında Kasa ve Banka için **Açılış bakiyesi** deyip bugünkü tutarları girin.
 5. **Ayarlar** ekranında aşağıdaki varsayımları kontrol edin.
@@ -104,7 +104,7 @@ Var olan kayıtlar yedekteki hallerine döner, silinenler geri gelir. Yedekten s
 
 | Konu | Şu anki hali | Nereden değişir |
 |---|---|---|
-| Daireler | 81 daire. Örnek veride 3 blok, 9 kat, katta 3 daire | Daireler, Ayarlar > Site |
+| Daireler | 81 daire, tek yapı; ekranlarda blok yazmaz. Örnek veri denemek için 3 blokludur | Daireler, Ayarlar > Site |
 | Aidat | Daireye eşit. Tutar boş, otomatik borçlandırma kapalı | Ayarlar > Aidat ve borç |
 | Son ödeme günü | Ayın 10'u | Ayarlar > Aidat ve borç |
 | Gecikme tazminatı | Aylık %5, gün gün, basit hesap | Ayarlar > Aidat ve borç |

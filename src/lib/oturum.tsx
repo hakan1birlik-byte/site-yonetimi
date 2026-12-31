@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { cagir, db, hataMetni } from './veri'
-import type { Satir } from './bicim'
+import { cagir, db, hataMetni, oku } from './veri'
+import { blokSayisi, type Satir } from './bicim'
 
 export type Ben = { id: string; site_id: string; site_ad: string; ad: string; eposta: string; rol: 'yonetici' | 'guvenlik' | 'danisma' | 'kapici' | 'sakin'; personel_id: string | null; kisi_id: string | null; kvkk_onay: string | null }
 type Durum = 'bekle' | 'giris' | 'kod' | 'kapali' | 'hata' | 'hazir'
@@ -15,7 +15,8 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
       const { data } = await db.auth.getSession(); if (!data.session) return setS({ durum: 'giris', ayar: {} })
       const { data: g } = await db.auth.mfa.getAuthenticatorAssuranceLevel(); if (g && g.nextLevel === 'aal2' && g.currentLevel !== 'aal2') return setS({ durum: 'kod', ayar: {} })
       const ben = await cagir<Ben | null>('ben'); if (!ben) return setS({ durum: 'kapali', ayar: {} })
-      setS({ durum: 'hazir', ben, ayar: (await cagir('ayarlar_getir')) ?? {} })
+      const [ayar, b] = await Promise.all([cagir('ayarlar_getir'), oku('bloklar')]); blokSayisi(b.length)
+      setS({ durum: 'hazir', ben, ayar: ayar ?? {} })
     } catch (e) { setS(x => (x.durum === 'hazir' ? x : { durum: 'hata', hata: hataMetni(e), ayar: {} })) }
   }, [])
   useEffect(() => {

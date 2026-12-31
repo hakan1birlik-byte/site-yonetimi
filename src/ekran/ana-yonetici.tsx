@@ -1,7 +1,7 @@
 import { ChevronRight, CheckCircle2, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ayAdi, bugun, gunAdi, para, ROL, saat, sayi, tarih, yuzde, zaman, type Satir } from '../lib/bicim'
+import { ayAdi, bugun, cokBlok, daireKisa, daireUzun, gunAdi, para, ROL, saat, sayi, tarih, yuzde, zaman, type Satir } from '../lib/bicim'
 import { cagir, oku, useVeri } from '../lib/veri'
 import { daireSirasi } from '../lib/ortak'
 import { Baslik, Bos, cx, Dugme, DURUM, Durumlu, Ilerleme, Kart, Olculer, Rozet, TON } from '../ui/temel'
@@ -46,8 +46,8 @@ export function DaireHaritasi({ d, yenile }: { d: Satir[]; yenile: () => void })
     <Kart baslik={`${d.length} daire`} alt="Ayrıntı için daireye dokunun" eylem={<ul className="flex flex-wrap gap-1.5" aria-label="Renk açıklaması">{['odendi', 'bekliyor', 'kismi', 'gecikti', 'bos'].map(k => <li key={k}><Rozet d={k}>{DURUM[k][0]} {d.filter(x => x.odeme_durumu === k).length}</Rozet></li>)}</ul>}>
       {!d.length ? <Bos baslik="Henüz daire yok." eylem={<Link to="/daireler" className="font-semibold text-anametin underline">Excel'den yükle</Link>} /> :
         <div className="grid gap-x-8 gap-y-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">{bloklar.map(b => { const l = sirali.filter(x => x.blok === b), katlar = [...new Set(l.map(x => x.kat as number))].sort((a, c) => c - a); return (
-          <section key={b} aria-label={b + ' Blok'}><h3 className="mb-2 font-semibold">{b} Blok</h3><div className="space-y-1.5">{katlar.map(k => <div key={k} className="flex gap-2"><span className="w-9 shrink-0 pt-2.5 text-sm text-soluk">{k}. kat</span><div className="grid flex-1 gap-1.5 [grid-template-columns:repeat(auto-fill,minmax(64px,1fr))]">{l.filter(x => x.kat === k).map(x => { const [ad, ton, S] = DURUM[x.odeme_durumu]; return (
-            <button key={x.daire_id} type="button" onClick={() => setSec(x.daire_id)} title={`${b} / ${x.kapi_no}: ${ad}${x.bakiye > 0 ? ', ' + para(x.bakiye) : ''}`} aria-label={`${b} Blok daire ${x.kapi_no}, ${ad}${x.bakiye > 0 ? ', borç ' + para(x.bakiye) : ''}`} className={cx('flex min-h-11 items-center justify-between rounded-lg px-2.5 font-bold tabular-nums hover:opacity-75', TON[ton])}>{x.kapi_no}<S className="size-4" aria-hidden /></button>) })}</div></div>)}</div></section>) })}</div>}
+          <section key={b} aria-label={cokBlok() ? b + ' Blok' : 'Daireler'}>{cokBlok() && <h3 className="mb-2 font-semibold">{b} Blok</h3>}<div className="space-y-1.5">{katlar.map(k => <div key={k} className="flex gap-2">{katlar.length > 1 && <span className="w-9 shrink-0 pt-2.5 text-sm text-soluk">{k}. kat</span>}<div className="grid flex-1 gap-1.5 [grid-template-columns:repeat(auto-fill,minmax(64px,1fr))]">{l.filter(x => x.kat === k).map(x => { const [ad, ton, S] = DURUM[x.odeme_durumu]; return (
+            <button key={x.daire_id} type="button" onClick={() => setSec(x.daire_id)} title={`${daireKisa(x)}: ${ad}${x.bakiye > 0 ? ', ' + para(x.bakiye) : ''}`} aria-label={`${daireUzun(x)}, ${ad}${x.bakiye > 0 ? ', borç ' + para(x.bakiye) : ''}`} className={cx('flex min-h-11 items-center justify-between rounded-lg px-2.5 font-bold tabular-nums hover:opacity-75', TON[ton])}>{x.kapi_no}<S className="size-4" aria-hidden /></button>) })}</div></div>)}</div></section>) })}</div>}
       {sec && <DaireKarti id={sec} kapat={() => { setSec(null); yenile() }} />}
     </Kart>
   )

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { tarih, zaman, type Satir } from '../lib/bicim'
+import { daireKisa, tarih, zaman, type Satir } from '../lib/bicim'
 import { Belge, useEkip, useRehber } from '../lib/ortak'
 import { useOturum } from '../lib/oturum'
 import { degistir, ekle, oku, useVeri } from '../lib/veri'
@@ -9,7 +9,7 @@ import { Tablo } from '../ui/tablo'
 import { Baslik, Dugme, Durumlu, IsDugme, Kart, Rozet, Sekmeler } from '../ui/temel'
 
 type FP = { daire?: string; kapat: () => void; sonra?: () => void }
-const adi = (r: ReturnType<typeof useRehber>, id: string | null) => { const d = id && r.bul.get(id); return d ? `${d.blok} / ${d.kapi_no}` : id ? '–' : 'Site geneli' }
+const adi = (r: ReturnType<typeof useRehber>, id: string | null) => { const d = id && r.bul.get(id); return d ? daireKisa(d) : id ? '–' : 'Site geneli' }
 /** Misafir girişinin alanları: hem Misafir Girişi ekranı hem hızlı pencere kullanır */
 export const misafirAlanlari = (daireler: { deger: string; etiket: string }[]): FAlan[] => [{ ad: 'ad', etiket: 'Misafirin adı', zorunlu: true }, { ad: 'daire_id', etiket: 'Gittiği daire', tur: 'secim', zorunlu: true, bosEtiket: 'Daire seçin', secenekler: [...daireler, { deger: 'genel', etiket: 'Daire değil, site geneli' }] }, { ad: 'kisi_sayisi', etiket: 'Kaç kişi', tur: 'sayi', zorunlu: true, enAz: 1, enCok: 50 }, { ad: 'plaka', etiket: 'Araç plakası' }, { ad: 'notlar', etiket: 'Not', ipucu: 'Örnek: Kurye, tesisatçı' }]
 export const misafirKaydet = (d: Satir) => ekle('ziyaretciler', { ...d, daire_id: d.daire_id === 'genel' ? null : d.daire_id, plaka: d.plaka?.toLocaleUpperCase('tr-TR') ?? null, durum: 'iceride' })

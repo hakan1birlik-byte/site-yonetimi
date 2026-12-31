@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ayAdi, ayBasi, bugun, KALEM, kurus, para, paraGirdi, secenek, tarih, YONTEM, type Satir } from '../lib/bicim'
+import { ayAdi, ayBasi, bugun, cokBlok, KALEM, kurus, para, paraGirdi, secenek, tarih, YONTEM, type Satir } from '../lib/bicim'
 import { makbuzPdf } from '../lib/disari'
 import { daireAdi, useDaireler, waNumara } from '../lib/ortak'
 import { cagir, ekle, oku, useVeri } from '../lib/veri'
@@ -27,10 +27,10 @@ export async function makbuzIndir(s: Satir, site: string) {
   const tm = new Map(t.map(x => [x.id, x])); const kalemler = dg.map(x => { const y = tm.get(x.tahakkuk_id); return { ad: y ? `${KALEM[y.kalem]} ${ayAdi(y.donem)}` : 'Borç', tutar: Number(x.tutar) } }), fazla = s.tutar - kalemler.reduce((a, x) => a + x.tutar, 0); if (fazla > 0) kalemler.push({ ad: s.durum === 'iptal' ? 'İptal edilen ödeme' : 'Alacak olarak kalan', tutar: fazla })
   await makbuzPdf({ site, no: s.makbuz_no, tarih: s.tarih, daire: daireAdi(d[0]), kisi: k[0]?.ad ?? '–', tutar: s.tutar, yontem: YONTEM[s.yontem], aciklama: s.aciklama, iptal: s.durum === 'iptal', kalemler })
 }
-export const mesajDoldur = (m: string, t: Satir, d: Satir, ad: string) => m.replaceAll('{ad}', ad).replaceAll('{blok}', d.blok).replaceAll('{daire}', d.kapi_no).replaceAll('{ay}', ayAdi(t.donem)).replaceAll('{tutar}', paraGirdi(Number(t.kalan) + Number(t.gecikme ?? 0))).replaceAll('{tarih}', tarih(t.vade)).replaceAll('aidatının', t.kalem === 'aidat' ? 'aidatının' : `${KALEM[t.kalem].toLocaleLowerCase('tr-TR')} borcunun`)
-/** Hazır mesajla WhatsApp'ı açar; gönderimi yönetici yapar. Yalnızca o dairenin sorumlusuna gider. */
+export const mesajDoldur = (m: string, t: Satir, d: Satir, ad: string) => (cokBlok() ? m : m.replace(/\{blok\}\s*(Blok)?\s*/g, '')).replaceAll('{ad}', ad).replaceAll('{blok}', d.blok).replaceAll('{daire}', d.kapi_no).replaceAll('{ay}', ayAdi(t.donem)).replaceAll('{tutar}', paraGirdi(Number(t.kalan) + Number(t.gecikme ?? 0))).replaceAll('{tarih}', tarih(t.vade)).replaceAll('aidatının', t.kalem === 'aidat' ? 'aidatının' : `${KALEM[t.kalem].toLocaleLowerCase('tr-TR')} borcunun`)
+/** Hazır mesajla WhatsApp'ı açar; gönderimi yönetici yapar. Seçilmişse iletişim kişisine, yoksa borcun sorumlusuna gider. */
 export function waHatirlat(t: Satir, d: Satir, kisiler: Satir[], mesaj?: string) {
-  const uygun = kisiler.filter(k => !k.bitis && waNumara(k.telefon)); const k = uygun.find(x => x.kisi_id === t.sorumlu_kisi_id) ?? uygun[0]; if (!k) return false
+  const uygun = kisiler.filter(k => !k.bitis && waNumara(k.telefon)); const k = uygun.find(x => x.iletisim) ?? uygun.find(x => x.kisi_id === t.sorumlu_kisi_id) ?? uygun.find(x => x.iliski !== 'aile'); if (!k) return false
   const w = window.open('', '_blank'); if (w) w.opener = null
   void (async () => { const m = mesaj ?? (await cagir('ayarlar_getir')).hatirlatma.mesaj; const u = `https://wa.me/${waNumara(k.telefon)}?text=${encodeURIComponent(mesajDoldur(m, t, d, k.ad))}`; if (w) w.location.href = u; else location.href = u })()
   return true

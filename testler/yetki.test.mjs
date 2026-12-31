@@ -7,7 +7,7 @@ test('81 daire yüklü ve yönetici görüyor', async () => assert.equal((await 
 for (const rol of ['guvenlik', 'danisma', 'kapici']) test(`${rol}: borç ve para tablolarından veri dönmez`, async () => {
   for (const t of PARA) assert.equal((await q(rol, `select * from ${t}`)).length, 0, t)
   for (const f of ['yonetici_ozet()', "gelir_gider('2020-01-01','2030-01-01')", 'rapor_aylik(2026)']) await hata(q(rol, `select * from ${f}`), /yetki/i)
-  assert.equal((await q(rol, 'select * from kisiler')).length, 0); const r = await q(rol, 'select * from daire_rehberi()'); assert.equal(r.length, 81); assert.deepEqual(Object.keys(r[0].kisiler[0]).sort(), ['ad', 'iliski', 'telefon'])
+  assert.equal((await q(rol, 'select * from kisiler')).length, 0); const r = await q(rol, 'select * from daire_rehberi()'); assert.equal(r.length, 81); assert.deepEqual(Object.keys(r[0].kisiler[0]).sort(), ['ad', 'iletisim', 'iliski', 'kisi_id', 'telefon'])
 })
 test('sakin yalnızca kendi dairesini okur', async () => {
   const d = (await q('sakin', 'select * from daireler')); assert.equal(d.length, 1); assert.equal(d[0].kapi_no, '11')

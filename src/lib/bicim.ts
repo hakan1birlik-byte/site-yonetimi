@@ -44,6 +44,15 @@ export const yerelZaman = (iso: string | null | undefined) => (iso ? new Date(is
 export const isoZaman = (y: string | null | undefined) => (y ? new Date(y + ':00+03:00').toISOString() : null)
 export const sade = (s: unknown) => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[ıişğüöçâ]/g, c => ({ ı: 'i', i: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a' })[c]!)
 
+/** Tek yapılı sitede blok hiçbir yerde yazılmaz. Oturum açılınca blok sayısına göre belirlenir. */
+let coklu = false
+export const blokSayisi = (n: number) => { coklu = n > 1 }
+export const cokBlok = () => coklu
+/** Listelerde: "A / 12" veya "Daire 12". Cümlede: "A Blok, daire 12" veya "Daire 12" */
+export const daireKisa = (d: Satir) => (coklu ? `${d.blok} / ${d.kapi_no}` : `Daire ${d.kapi_no}`)
+export const daireUzun = (d: Satir) => (coklu ? `${d.blok} Blok, daire ${d.kapi_no}` : `Daire ${d.kapi_no}`)
+export const ILISKI: Record<string, string> = { malik: 'Malik', kiraci: 'Kiracı', aile: 'Aile bireyi' }
+
 export const ROL: Record<string, string> = { yonetici: 'Yönetici', guvenlik: 'Güvenlik', danisma: 'Danışma', kapici: 'Kapıcı', sakin: 'Sakin' }
 export const KALEM: Record<string, string> = { aidat: 'Aidat', isinma: 'Isınma', sicak_su: 'Sıcak su', demirbas: 'Demirbaş', ek_odeme: 'Ek ödeme', gecikme: 'Gecikme tazminatı', acilis: 'Açılış borcu', diger: 'Diğer' }
 export const YONTEM: Record<string, string> = { nakit: 'Nakit', havale: 'Havale/EFT', kart: 'Kart' }

@@ -1,10 +1,10 @@
 import { FileText } from 'lucide-react'
 import { useMemo } from 'react'
 import { cagir, dosyaBaglantisi, oku, useVeri } from './veri'
-import type { Satir } from './bicim'
+import { daireKisa, daireUzun, type Satir } from './bicim'
 import { Dugme, useBildir } from '../ui/temel'
 
-export const daireAdi = (d?: Satir | null) => (d ? `${d.blok} / ${d.kapi_no}` : '–')
+export const daireAdi = (d?: Satir | null) => (d ? daireKisa(d) : '–')
 export async function daireleriGetir(): Promise<Satir[]> {
   const [d, b] = await Promise.all([oku('daireler'), oku('bloklar')]); const m = new Map(b.map(x => [x.id, x]))
   return d.map(x => ({ ...x, blok: m.get(x.blok_id)?.ad ?? '?', blok_sira: m.get(x.blok_id)?.sira ?? 0 })).sort(daireSirasi)
@@ -12,7 +12,7 @@ export async function daireleriGetir(): Promise<Satir[]> {
 export const daireSirasi = (a: Satir, b: Satir) => a.blok_sira - b.blok_sira || a.blok.localeCompare(b.blok, 'tr') || a.kat - b.kat || a.kapi_no.localeCompare(b.kapi_no, 'tr', { numeric: true })
 export function useDaireler() {
   const v = useVeri(daireleriGetir); const l = v.veri
-  return useMemo(() => ({ ...v, liste: l ?? [], bul: new Map((l ?? []).map(d => [d.id, d])), secenek: (l ?? []).map(d => ({ deger: d.id, etiket: `${d.blok} Blok / Daire ${d.kapi_no}` })) }), [v, l])
+  return useMemo(() => ({ ...v, liste: l ?? [], bul: new Map((l ?? []).map(d => [d.id, d])), secenek: (l ?? []).map(d => ({ deger: d.id, etiket: daireUzun(d) })) }), [v, l])
 }
 export function useEkip() {
   const v = useVeri(() => cagir<Satir[]>('ekip')); const l = v.veri
@@ -29,5 +29,5 @@ export const Telefon = ({ t }: { t?: string | null }) => (t ? <a className="inli
 /** Personelin görebildiği daire rehberi: borç içermez */
 export function useRehber() {
   const v = useVeri(() => cagir<Satir[]>('daire_rehberi')); const l = v.veri
-  return useMemo(() => ({ ...v, liste: l ?? [], bul: new Map((l ?? []).map(d => [d.daire_id, d])), secenek: (l ?? []).map(d => ({ deger: d.daire_id as string, etiket: `${d.blok} / ${d.kapi_no}${d.kisiler[0] ? ' · ' + d.kisiler.at(-1).ad : ''}` })) }), [v, l])
+  return useMemo(() => ({ ...v, liste: l ?? [], bul: new Map((l ?? []).map(d => [d.daire_id, d])), secenek: (l ?? []).map(d => ({ deger: d.daire_id as string, etiket: `${daireKisa(d)}${d.kisiler[0] ? ' · ' + d.kisiler.at(-1).ad : ''}` })) }), [v, l])
 }

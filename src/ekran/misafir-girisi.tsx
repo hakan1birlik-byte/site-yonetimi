@@ -1,6 +1,6 @@
 import { Car, LogIn, LogOut, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { bugun, gunEkle, saat, tarih, type Satir } from '../lib/bicim'
+import { bugun, daireUzun, gunEkle, saat, tarih, type Satir } from '../lib/bicim'
 import { useRehber } from '../lib/ortak'
 import { useOturum } from '../lib/oturum'
 import { degistir, hataMetni, oku, useVeri } from '../lib/veri'
@@ -12,7 +12,7 @@ import { misafirAlanlari, misafirKaydet } from './operasyon'
 const TASLAK = 'taslak:misafir-girisi', BOS = { ad: '', daire_id: '', kisi_sayisi: '1', plaka: '', notlar: '' }
 /** Kapıda hızlı kayıt: pencere açmadan doldurulur, kayıttan sonra sıradaki misafire hazırdır */
 function KayitFormu({ daireler, sonra }: { daireler: { deger: string; etiket: string }[]; sonra: () => void }) {
-  const { bildir } = useBildir(); const [d, setD] = useState<Satir>(() => { try { return { ...BOS, ...JSON.parse(sessionStorage.getItem(TASLAK) ?? '{}') } } catch { return BOS } }); const [h, setH] = useState<Satir>({}), [b, setB] = useState(false); const f = useRef<HTMLFormElement>(null)
+  const { bildir } = useBildir(); const [d, setD] = useState<Satir>(() => { try { const pl = new URLSearchParams(location.hash.split('?')[1]).get('plaka'); return { ...BOS, ...JSON.parse(sessionStorage.getItem(TASLAK) ?? '{}'), ...(pl && { plaka: pl }) } } catch { return BOS } }); const [h, setH] = useState<Satir>({}), [b, setB] = useState(false); const f = useRef<HTMLFormElement>(null)
   useEffect(() => { sessionStorage.setItem(TASLAK, JSON.stringify(d)) }, [d])
   const gonder = async (e: FormEvent) => {
     e.preventDefault(); if (b) return; const n = Number(d.kisi_sayisi), y: Satir = {}
@@ -32,7 +32,7 @@ function Kisi({ x, yer, alt, children }: { x: Satir; yer: string; alt: string; c
 export function MisafirGirisi() {
   const { ben } = useOturum(), r = useRehber(), g = bugun(); const v = useVeri(() => oku('ziyaretciler', q => q.order('created_at', { ascending: false }), 5000))
   useEffect(() => { const z = setInterval(() => document.visibilityState === 'visible' && v.yenile(), 60000); return () => clearInterval(z) }, [v.yenile])
-  const yer = (x: Satir) => { const d = r.bul.get(x.daire_id); return d ? `${d.blok} Blok, daire ${d.kapi_no}` : 'Site geneli' }
+  const yer = (x: Satir) => { const d = r.bul.get(x.daire_id); return d ? daireUzun(d) : 'Site geneli' }
   const gun = (t: string) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }), ne = (t: string) => (gun(t) === g ? saat(t) : `${tarih(t)} ${saat(t)}`)
   return <div className="text-base"><Baslik alt="Binaya gelen misafirleri kaydedin; giriş ve çıkış saatleri saklanır.">Misafir Girişi</Baslik><div className="space-y-5">{r.hata && !r.veri ? <Uyari ton="kotu" eylem={<Dugme boy="kucuk" onClick={r.yenile}>Tekrar dene</Dugme>}>{r.hata}</Uyari> : <KayitFormu daireler={r.secenek} sonra={v.yenile} />}<Durumlu v={v}>{z => {
     const ice = z.filter(x => x.durum === 'iceride'), bek = z.filter(x => x.durum === 'bekleniyor' && x.beklenen_tarih >= g).sort((a, b) => a.beklenen_tarih.localeCompare(b.beklenen_tarih)), kisi = (l: Satir[]) => l.reduce((a, x) => a + x.kisi_sayisi, 0)
