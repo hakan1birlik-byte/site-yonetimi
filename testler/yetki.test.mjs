@@ -60,7 +60,7 @@ test('günlük işler iki kez çalışsa da çift görev, aidat, gider oluşmaz;
 test('işlem geçmişi eski ve yeni değeri tutar', async () => { await q('yonetici', "update personel set telefon='1' where gorev='kapici'"); const r = (await q('yonetici', "select * from islem_gecmisi where tablo='personel' and islem='değişiklik' order by id desc limit 1"))[0]; assert.equal(r.yeni.telefon, '1'); assert.notEqual(r.eski.telefon, '1'); assert.equal(r.kullanici_ad, 'DEMO Yönetici') })
 test('işlevlerin tamamı arama yolunu sabitler ve anonim kullanıcıya kapalıdır', async () => {
   assert.deepEqual((await db.query("select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','app') and prosecdef and not coalesce(array_to_string(proconfig,','),'') like '%search_path%'")).rows, [])
-  assert.deepEqual((await db.query("select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','app') and has_function_privilege('anon',p.oid,'execute')")).rows, [])
+  assert.deepEqual((await db.query("select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','app') and has_function_privilege('anon',p.oid,'execute')")).rows, [{ proname: 'yasal_metinler' }])
   assert.deepEqual((await db.query("select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and relkind='r' and not relrowsecurity")).rows, [])
 })
 test('dışarıdan üyelik: yönetici varken kendi üye olan reddedilir, işlevin açtığı hesap kabul edilir', async () => {

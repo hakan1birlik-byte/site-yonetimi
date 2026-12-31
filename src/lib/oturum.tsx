@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { cagir, db, hataMetni, oku } from './veri'
 import { blokSayisi, type Satir } from './bicim'
 
-export type Ben = { id: string; site_id: string; site_ad: string; ad: string; eposta: string; rol: 'yonetici' | 'guvenlik' | 'danisma' | 'kapici' | 'sakin'; personel_id: string | null; kisi_id: string | null; kvkk_onay: string | null }
+export type Ben = { id: string; site_id: string; site_ad: string; ad: string; eposta: string | null; telefon: string | null; rol: 'yonetici' | 'guvenlik' | 'danisma' | 'kapici' | 'sakin'; personel_id: string | null; kisi_id: string | null; yasal_eksik: boolean }
 type Durum = 'bekle' | 'giris' | 'kod' | 'kapali' | 'hata' | 'hazir'
 type O = { durum: Durum; hata?: string; ben: Ben; ayar: Record<string, any>; tazele: () => Promise<void>; cik: () => Promise<void> }
 const Baglam = createContext<O>(null as any)

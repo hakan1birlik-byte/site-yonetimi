@@ -5,7 +5,16 @@ import type { Satir } from './bicim'
 const URL_ = import.meta.env.VITE_SUPABASE_URL, ANAHTAR = import.meta.env.VITE_SUPABASE_ANON_KEY
 export const ayarEksik = !URL_ || !ANAHTAR
 export const DEMO = import.meta.env.VITE_DEMO === '1'
-export const db = createClient(URL_ || 'http://ayar-eksik.invalid', ANAHTAR || 'eksik')
+/** "Beni hatırla" işaretliyse oturum cihazda kalır; değilse tarayıcı kapanınca silinir */
+const kutu = (f: () => string | null | void) => { try { return f() ?? null } catch { return null } } // özel sekmede depolama kapalı olabilir
+export const hatirlaniyor = () => kutu(() => localStorage.getItem('hatirla')) !== '0'
+export const hatirlaAyarla = (v: boolean) => { kutu(() => localStorage.setItem('hatirla', v ? '1' : '0')) }
+const depo = {
+  getItem: (k: string) => kutu(() => sessionStorage.getItem(k) ?? localStorage.getItem(k)),
+  setItem: (k: string, v: string) => { const h = hatirlaniyor(); kutu(() => (h ? localStorage : sessionStorage).setItem(k, v)); kutu(() => (h ? sessionStorage : localStorage).removeItem(k)) },
+  removeItem: (k: string) => { kutu(() => localStorage.removeItem(k)); kutu(() => sessionStorage.removeItem(k)) },
+}
+export const db = createClient(URL_ || 'http://ayar-eksik.invalid', ANAHTAR || 'eksik', { auth: { storage: depo } })
 
 /** Kullanıcının anlayacağı, çözümü söyleyen hata */
 export function hataMetni(e: unknown): string {

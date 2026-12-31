@@ -26,7 +26,7 @@ export default function App() {
   if (o.durum === 'giris') return <GirisEkrani />
   if (o.durum === 'kod') return <KodEkrani />
   if (o.durum === 'kapali') return <Orta><Bos baslik="Bu hesap kullanıma açık değil." eylem={<Dugme onClick={o.cik}>Çıkış yap</Dugme>}>Hesabınız kapatılmış veya henüz tanımlanmamış olabilir. Site yönetimine başvurun.</Bos></Orta>
-  if (!o.ben.kvkk_onay) return <Aydinlatma />
+  if (o.ben.yasal_eksik) return <Aydinlatma />
   const A = Ana[o.ben.rol]
   return <Kabuk><HataSiniri><Suspense fallback={<Yukleme />}><Routes><Route path="/" element={<A />} />{[...YOLLAR[o.ben.rol], ['hesabim', Hesabim] as const].map(([y, E]) => <Route key={y} path={'/' + y} element={<E />} />)}<Route path="*" element={<Navigate to="/" replace />} /></Routes></Suspense></HataSiniri></Kabuk>
 }

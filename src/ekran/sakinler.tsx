@@ -5,7 +5,7 @@ import { excelIndir, tabloOku } from '../lib/disari'
 import { daireleriGetir, daireSirasi, Telefon, waNumara } from '../lib/ortak'
 import { cagir, hataMetni, oku, useVeri } from '../lib/veri'
 import { FormPencere } from '../ui/form'
-import { OnayBekleyenler } from './degisiklikler'
+import { Basvurular, OnayBekleyenler } from './degisiklikler'
 import { Tablo } from '../ui/tablo'
 import { Baslik, Bos, Dugme, Durumlu, IsDugme, Kart, Pencere, Uyari } from '../ui/temel'
 
@@ -82,7 +82,7 @@ export function Sakinler() {
   })
   const [p, setP] = useState<{ t: 'ekle' | 'yukle' | 'duzelt'; id?: string } | null>(null)
   const yukle = <Dugme simge={Upload} onClick={() => setP({ t: 'yukle' })}>Excel'den yükle</Dugme>
-  return <><Baslik alt="Ad, daire, telefon veya plakayla arayın" eylem={<>{yukle}<Dugme tur="ana" simge={Plus} onClick={() => setP({ t: 'ekle' })}>Sakin ekle</Dugme></>}>Sakinler</Baslik><OnayBekleyenler sonra={v.yenile} />
+  return <><Baslik alt="Ad, daire, telefon veya plakayla arayın" eylem={<>{yukle}<Dugme tur="ana" simge={Plus} onClick={() => setP({ t: 'ekle' })}>Sakin ekle</Dugme></>}>Sakinler</Baslik><Basvurular sonra={v.yenile} /><OnayBekleyenler sonra={v.yenile} />
     <Kart dolgu={false}><Durumlu v={v}>{({ l }) => <div className="pt-4"><Tablo satirlar={l} sayfa={100} bos="Henüz sakin yok." bosEylem={yukle} disaAd="Sakin listesi" suzgecler={[{ ad: 'Durumu', secenekler: secenek(ILISKI), uyar: (x, f) => x.iliski === f }]}
       kolonlar={[{ baslik: 'Daire No', deger: x => (cokBlok() ? daireKisa(x) : x.kapi_no) }, { baslik: 'Ad', deger: x => x.ad }, { baslik: 'Soyad', deger: x => x.soyad }, { baslik: 'Cep No', deger: x => x.telefon, hucre: x => <Telefon t={x.telefon} /> }, { baslik: 'Plakalar', deger: x => x.plakalar.join(', ') }, { baslik: 'Durumu', deger: x => ILISKI[x.iliski] }]}
       islem={x => <>{waNumara(x.telefon) && <a aria-label={`${x.tamAd} ile WhatsApp'tan yazış`} className="inline-flex min-h-9 items-center gap-1.5 rounded-kontrol border border-cizgikoyu/60 px-3 text-sm font-semibold" target="_blank" rel="noopener noreferrer" href={'https://wa.me/' + waNumara(x.telefon)}><MessageCircle className="size-4" aria-hidden />WhatsApp</a>}<Dugme boy="kucuk" onClick={() => setP({ t: 'duzelt', id: x.id })}>Düzenle</Dugme></>} /></div>}</Durumlu></Kart>
