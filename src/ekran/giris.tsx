@@ -1,9 +1,10 @@
 import { ArrowLeft, ChevronRight, ConciergeBell, House, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { ILISKI, secenek, type Satir } from '../lib/bicim'
+import { type Satir } from '../lib/bicim'
 import { useOturum } from '../lib/oturum'
 import { cagir, db, hatirlaAyarla, hatirlaniyor, hataMetni, hesapIslemi, useVeri } from '../lib/veri'
+import { KIRA } from './kira'
 import { FormAlani } from '../ui/form'
 import { Alan, cx, Dugme, IsDugme, Pencere, Uyari, Yukleme } from '../ui/temel'
 
@@ -33,7 +34,7 @@ const Hatirla = ({ v, yaz }: { v: boolean; yaz: (v: boolean) => void }) => <Form
 function Unuttum() { const [a, setA] = useState(false); return <><button type="button" className={cx(baglanti, 'min-h-11')} onClick={() => setA(!a)}>Şifremi unuttum</button>{a && <Uyari ton="ana">Site yönetimini arayın. Yönetici size yeni bir geçici şifre verir.</Uyari>}</> }
 
 function Giris({ e }: { e: Ekran }) {
-  const { tazele } = useOturum(); const onceki = saklanan('giris-tel'); const [d, setD] = useState<Satir>({ kimlik: onceki, sifre: '', hatirla: !!onceki }), [h, setH] = useState(''), [b, setB] = useState(false); const yaz = (k: string) => (v: any) => setD(x => ({ ...x, [k]: v }))
+  const { tazele } = useOturum(); const onceki = saklanan('giris-tel-' + e); const [d, setD] = useState<Satir>({ kimlik: onceki, sifre: '', hatirla: !!onceki }), [h, setH] = useState(''), [b, setB] = useState(false); const yaz = (k: string) => (v: any) => setD(x => ({ ...x, [k]: v }))
   const gir = async (o: FormEvent) => {
     o.preventDefault(); if (!d.kimlik.trim() || !d.sifre) return setH('Cep telefonunuzu veya e-postanızı ve şifrenizi yazın.'); setB(true); setH('')
     const once = hatirlaniyor()
@@ -45,7 +46,7 @@ function Giris({ e }: { e: Ekran }) {
         const j = await hesapIslemi({ islem: 'giris', kimlik: d.kimlik, sifre: d.sifre, ekran: e }); hatirlaAyarla(d.hatirla)
         const { error } = await db.auth.setSession(j); if (error) throw error
       }
-      sakla('giris-ekran', d.hatirla ? e : null); sakla('giris-tel', d.hatirla ? d.kimlik.trim() : null); location.hash = '#/'; await tazele()
+      sakla('giris-ekran', d.hatirla ? e : null); sakla('giris-tel', null); sakla('giris-tel-' + e, d.hatirla ? d.kimlik.trim() : null); location.hash = '#/'; await tazele()
     } catch (x) { hatirlaAyarla(once); setH(hataMetni(x)) } setB(false)
   }
   return <Cerceve baslik={EKRAN[e].ad} alt={document.title} geri="/giris"><form onSubmit={gir} className="space-y-4" noValidate>
@@ -75,23 +76,28 @@ function Kutucuklar({ m, d, yaz, hata }: { m: Metin; d: Satir; yaz: (k: Belge, v
   return <div className="space-y-3">{satir('aydinlatma', 'Aydınlatma metnini okudum ve anladım.')}{satir('kosullar', 'Kullanım koşullarını okudum, kabul ediyorum.')}{hata && (!d.aydinlatma || !d.kosullar) && <p role="alert" className="text-sm text-kotu">Metinleri okuyup iki kutucuğu da işaretleyin.</p>}{b && <Oku m={m} b={b} kapat={() => setB(null)} />}</div>
 }
 function Kayit({ e }: { e: Ekran }) {
-  const v = useMetin(e); const [d, setD] = useState<Satir>({ ad: '', soyad: '', telefon: '', eposta: '', daire_no: '', iliski: '', sifre: '', sifre2: '' }), [h, setH] = useState<Record<string, string>>({}), [genel, setG] = useState(''), [b, setB] = useState(false), [bitti, setBitti] = useState(false); const yaz = (k: string, x: any) => { setD(y => ({ ...y, [k]: x })); setH(y => (y[k] ? { ...y, [k]: '' } : y)) }
+  const v = useMetin(e); const [d, setD] = useState<Satir>({ ad: '', soyad: '', telefon: '', eposta: '', daire_no: '', iliski: '', sifre: '', sifre2: '', baslangic: '', bitis: '', sahip_ad: '', sahip_telefon: '', sahip_eposta: '', notlar: '' }), [h, setH] = useState<Record<string, string>>({}), [genel, setG] = useState(''), [b, setB] = useState(false), [bitti, setBitti] = useState(false); const yaz = (k: string, x: any) => { setD(y => ({ ...y, [k]: x })); setH(y => (y[k] ? { ...y, [k]: '' } : y)) }
   const alan = (ad: string, etiket: string, ek: Satir = {}) => <FormAlani a={{ ad, etiket, zorunlu: true, ...ek }} deger={d[ad]} yaz={x => yaz(ad, x)} hata={h[ad] || undefined} />
+  const kiraci = e === 'sakin' && d.iliski === 'kiraci'
   const gonder = async (o: FormEvent) => {
     o.preventDefault(); if (b || !v.veri) return; const y: Record<string, string> = {}
-    for (const k of ['ad', 'soyad', 'telefon', ...(e === 'sakin' ? ['daire_no', 'iliski'] : [])]) if (!d[k].trim()) y[k] = 'Bu alanı doldurun.'
+    if (kiraci && d.baslangic && d.bitis && d.bitis < d.baslangic) y.bitis = 'Bitiş tarihi başlangıçtan önce olamaz.'
+    if (kiraci && d.sahip_eposta.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.sahip_eposta.trim())) y.sahip_eposta = 'Örnek: ad@ornek.com'
+    for (const k of ['ad', 'soyad', 'telefon', ...(e === 'sakin' ? ['daire_no', 'iliski'] : []), ...(kiraci ? ['sahip_ad', 'sahip_telefon'] : [])]) if (!d[k].trim()) y[k] = 'Bu alanı doldurun.'
     if (d.telefon && !/^(00)?(90)?0?5\d{9}$/.test(d.telefon.replace(/\D/g, ''))) y.telefon = 'Örnek: 0532 123 45 67'
     if (d.eposta.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.eposta.trim())) y.eposta = 'Örnek: ad@ornek.com'
     if (d.sifre.length < 6) y.sifre = 'En az 6 karakter yazın.'; else if (d.sifre !== d.sifre2) y.sifre2 = 'Şifreler aynı değil.'
     if (!d.aydinlatma || !d.kosullar) y.metin = '1'
     setH(y); setG(''); if (Object.keys(y).length) return requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
     setB(true)
-    try { await hesapIslemi({ islem: 'kayit', rol: e, ad: d.ad, soyad: d.soyad, telefon: d.telefon, eposta: d.eposta, daire_no: d.daire_no, iliski: d.iliski, sifre: d.sifre, aydinlatma_okundu: d.aydinlatma, kosullar_kabul: d.kosullar, aydinlatma: v.veri.aydinlatma_surum, kosullar: v.veri.kosullar_surum }); setBitti(true); scrollTo(0, 0) } catch (x) { setG(hataMetni(x)); scrollTo(0, 0) } setB(false)
+    try { await hesapIslemi({ islem: 'kayit', rol: e, ad: d.ad, soyad: d.soyad, telefon: d.telefon, eposta: d.eposta, daire_no: d.daire_no, iliski: d.iliski, kira: kiraci ? Object.fromEntries(KIRA.map(a => [a.ad, d[a.ad]])) : undefined, sifre: d.sifre, aydinlatma_okundu: d.aydinlatma, kosullar_kabul: d.kosullar, aydinlatma: v.veri.aydinlatma_surum, kosullar: v.veri.kosullar_surum }); setBitti(true); scrollTo(0, 0) } catch (x) { setG(hataMetni(x)); scrollTo(0, 0) } setB(false)
   }
   if (bitti) return <Cerceve baslik="Başvurunuz alındı"><p>Yönetici onayladıktan sonra cep telefonunuz veya e-postanız ve belirlediğiniz şifreyle girebilirsiniz.</p><p className="text-soluk">Bu numarayla zaten hesabınız varsa yeni şifreniz onaydan sonra geçerli olur. O zamana kadar eski şifrenizle girebilirsiniz.</p><Link to={'/giris/' + e} className="flex min-h-12 items-center justify-center rounded-kontrol bg-ana font-semibold text-anaustu">Giriş ekranına dön</Link></Cerceve>
   return <Cerceve baslik="Kayıt ol" alt={`${EKRAN[e].ad} hesabı. Yönetici onaylayınca açılır.`} geri={'/giris/' + e}><form onSubmit={gonder} className="space-y-4" noValidate>
     {genel && <Uyari ton="kotu">{genel}</Uyari>}{alan('ad', 'Ad')}{alan('soyad', 'Soyad')}{alan('telefon', 'Cep telefonu', { tur: 'tel' })}{alan('eposta', 'E-posta', { tur: 'eposta', zorunlu: false, ipucu: 'İsteğe bağlı. Girişte telefonunuzu veya e-postanızı kullanabilirsiniz.' })}
-    {e === 'sakin' && <>{alan('daire_no', 'Daire no')}{alan('iliski', 'Durumunuz', { tur: 'secim', secenekler: secenek(ILISKI) })}</>}
+    {e === 'sakin' && <>{alan('daire_no', 'Daire no')}
+      <fieldset><legend className="mb-1.5 font-medium">Dairede durumunuz<span className="text-kotu"> *</span></legend><div className="space-y-2">{([['malik', 'Malikim', 'Daire bana ait'], ['kiraci', 'Kiracıyım', 'Dairede kirayla oturuyorum'], ['aile', 'Aile bireyiyim', 'Malikin veya kiracının ailesindenim']] as const).map(([k, ad, alt]) => <label key={k} className={cx('flex min-h-14 cursor-pointer items-center gap-3 rounded-kontrol border px-4 py-2', d.iliski === k ? 'border-ana bg-anaacik text-anametin' : h.iliski ? 'border-kotu' : 'border-cizgikoyu/60')}><input type="radio" name="iliski" value={k} checked={d.iliski === k} aria-invalid={!!h.iliski || undefined} onChange={() => yaz('iliski', k)} className="size-5 shrink-0 accent-(--ana)" /><span><span className="block font-semibold">{ad}</span><span className={cx('block text-sm', d.iliski !== k && 'text-soluk')}>{alt}</span></span></label>)}</div>{h.iliski && <p role="alert" className="mt-1 text-sm text-kotu">Birini seçin.</p>}</fieldset>
+      {kiraci && <section aria-label="Kira bilgileri" className="space-y-4 rounded-kart border p-4"><div><h2 className="font-semibold">Kira bilgileri</h2><p className="text-sm text-soluk">Bu bilgileri yalnızca yönetici görür.</p></div>{KIRA.map(a => <FormAlani key={a.ad} a={a} deger={d[a.ad]} yaz={x => yaz(a.ad, x)} hata={h[a.ad] || undefined} />)}</section>}</>}
     {alan('sifre', 'Şifre belirleyin', { tur: 'sifre', ipucu: 'En az 6 karakter. Başka yerde kullanmadığınız bir şifre seçin.' })}{alan('sifre2', 'Şifre tekrar', { tur: 'sifre' })}
     {v.hata ? <Uyari ton="kotu" eylem={<Dugme boy="kucuk" onClick={v.yenile}>Tekrar dene</Dugme>}>{v.hata}</Uyari> : v.veri ? <Kutucuklar m={v.veri} d={d} yaz={yaz} hata={!!h.metin} /> : <Yukleme />}
     <Dugme type="submit" tur="ana" boy="buyuk" bekliyor={b} disabled={!v.veri} className="w-full">Başvuruyu gönder</Dugme></form></Cerceve>

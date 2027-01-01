@@ -1,6 +1,6 @@
 import { bugun, para, sayi, tarih, zaman, type Satir } from './bicim'
 
-export type Kolon<T = Satir> = { baslik: string; deger: (s: T) => any; tur?: 'para' | 'sayi' | 'tarih' | 'zaman'; hucre?: (s: T) => any; toplam?: boolean; genislik?: number; excelYok?: boolean }
+export type Kolon<T = Satir> = { baslik: string; deger: (s: T) => any; tur?: 'para' | 'sayi' | 'tarih' | 'zaman'; hucre?: (s: T) => any; toplam?: boolean; genislik?: number; excelYok?: boolean; /** yalnızca arama, Excel ve PDF'te */ ekranYok?: boolean }
 export const goster = (k: Kolon<any>, s: any) => { const v = k.deger(s); return v === null || v === undefined || v === '' ? '–' : k.tur === 'para' ? para(v) : k.tur === 'sayi' ? sayi(v) : k.tur === 'tarih' ? tarih(v) : k.tur === 'zaman' ? zaman(v) : String(v) }
 export const toplamlar = (kol: Kolon<any>[], sat: any[]) => kol.map(k => (k.toplam ? sat.reduce((t, s) => t + Number(k.deger(s) ?? 0), 0) : null))
 const dosyaAdi = (b: string) => b.replace(/[\\/:*?"<>|]/g, '-') + ' ' + tarih(bugun())

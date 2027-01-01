@@ -4,7 +4,7 @@ const { db, k } = await dolu(); const q = (r, s, p) => olarak(db, k[r], tx => tx
 const servis = (s, p) => db.transaction(async t => { await t.exec('set local role service_role'); return (await t.query(s, p)).rows })
 const metin = async r => (await olarak(db, null, t => t.query('select yasal_metinler($1) m', [r]))).rows[0].m
 const kullanici = async n => (await db.query("insert into auth.users(email,encrypted_password) values($1,'-') returning id", [n + '@h.test'])).rows[0].id
-const veri = async (rol, ek = {}) => { const m = await metin(rol); return { rol, ad: 'Yeni', soyad: 'Kişi', telefon: '5421112233', daire_no: '55', iliski: 'kiraci', aydinlatma: m.aydinlatma_surum, kosullar: m.kosullar_surum, ...ek } }
+const veri = async (rol, ek = {}) => { const m = await metin(rol); return { rol, ad: 'Yeni', soyad: 'Kişi', telefon: '5421112233', daire_no: '55', iliski: 'kiraci', kira: { sahip_ad: 'Ev Sahibi', sahip_telefon: '5321234567', bitis: '2027-08-31' }, aydinlatma: m.aydinlatma_surum, kosullar: m.kosullar_surum, ...ek } }
 await db.query("update daireler d set kapi_no=((select sira from bloklar b where b.id=d.blok_id)*27+kapi_no::int)::text, blok_id=(select id from bloklar where ad='A')")
 test('yasal metinler girişten önce okunur; sakin ve çalışan metni farklıdır, yer tutucu kalmaz, kabul veya rıza ifadesi yoktur', async () => {
   const s = await metin('sakin'), c = await metin('kapici'); assert.notEqual(s.aydinlatma, c.aydinlatma); assert.equal(s.kosullar_surum, c.kosullar_surum)

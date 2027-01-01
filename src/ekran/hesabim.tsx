@@ -3,6 +3,7 @@ import { ROL } from '../lib/bicim'
 import { useOturum } from '../lib/oturum'
 import { cagir, db, oku, useVeri } from '../lib/veri'
 import { MetinBaglantilari } from './giris'
+import { KiraBilgim } from './kira'
 import { GONDERILDI, Taleplerim } from './degisiklikler'
 import { tema, temaUygula, type Tema } from '../lib/tema'
 import { BildirimAyari } from '../ui/bildirim-izni'
@@ -12,7 +13,7 @@ import { Baslik, Bilgiler, cx, Dugme, Durumlu, Kart, Pencere, IsDugme, Rozet } f
 export function Hesabim() {
   const { ben } = useOturum(); const [t, setT] = useState<Tema>(tema()), [s, setS] = useState(false)
   return <><Baslik>Hesabım</Baslik><div className="max-w-2xl space-y-5"><Kart><Bilgiler liste={[['Ad', ben.ad], ['Görev', ROL[ben.rol]], ['Cep telefonu', ben.telefon ?? 'Kayıtlı değil'], ['E-posta', ben.eposta ?? 'Kayıtlı değil'], ['Site', ben.site_ad]]} /><Dugme className="mt-4" onClick={() => setS(true)}>Şifremi değiştir</Dugme></Kart>
-    {ben.rol === 'sakin' && <Telefonum />}
+    {ben.rol === 'sakin' && <><Telefonum /><KiraBilgim /></>}
     <BildirimAyari />
     <Kart baslik="Görünüm"><div role="group" aria-label="Görünüm" className="flex flex-wrap gap-2">{([['sistem', 'Cihaza göre'], ['acik', 'Açık'], ['koyu', 'Koyu']] as [Tema, string][]).map(([a, b]) => <button key={a} type="button" aria-pressed={t === a} onClick={() => { temaUygula(a); setT(a) }} className={cx('min-h-11 rounded-kontrol border px-4 font-semibold', t === a ? 'border-ana bg-anaacik text-anametin' : 'border-cizgikoyu/60')}>{b}</button>)}</div></Kart>
     {ben.rol === 'yonetici' && <IkiAdim />}<Kart baslik="Yasal metinler"><MetinBaglantilari rol={ben.rol} /></Kart></div>

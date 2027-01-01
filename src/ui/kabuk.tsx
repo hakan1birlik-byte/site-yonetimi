@@ -1,9 +1,9 @@
-import { Banknote, Bell, CalendarRange, Car, Boxes, Building2, CalendarClock, CircleUser, ClipboardList, DoorOpen, FileBarChart, Flame, Home, Landmark, ListChecks, LogOut, Megaphone, Menu, MessageCircle, Package, ReceiptText, Settings, ShieldCheck, Trash2, UserRoundCheck, Users, Wallet, Wrench, X, CalendarDays, type LucideIcon } from 'lucide-react'
+import { Banknote, Bell, CalendarRange, Car, Boxes, Building2, CalendarClock, CircleUser, ClipboardList, DoorOpen, FileBarChart, Flame, Home, Inbox, Landmark, ListChecks, LogOut, Megaphone, Menu, MessageCircle, Package, ReceiptText, Settings, ShieldCheck, Trash2, UserRoundCheck, Users, Wallet, Wrench, X, CalendarDays, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ROL, zaman, type Satir } from '../lib/bicim'
 import { useOturum } from '../lib/oturum'
-import { cagir, DEMO, db, oku, useVeri } from '../lib/veri'
+import { cagir, DEMO, db, oku, useTazele, useVeri } from '../lib/veri'
 import { bildirimEsitle } from '../lib/bildirim'
 import { BildirimKarti } from './bildirim-izni'
 import { Onay } from './form'
@@ -12,7 +12,7 @@ import { Bos, cx, Dugme, Pencere, SimgeDugme, useBildir } from './temel'
 type M = [string, string, LucideIcon]
 const MENU: Record<string, { baslik?: string; m: M[] }[]> = {
   yonetici: [{ m: [['/', 'Ana Ekran', Home], ['/daireler', 'Daireler', Building2], ['/sakinler', 'Sakinler', Users]] }, { baslik: 'Para', m: [['/aidat', 'Aidat ve Borç', Banknote], ['/kasa', 'Kasa ve Gider', Wallet], ['/raporlar', 'Raporlar', FileBarChart]] },
-    { baslik: 'Günlük işler', m: [['/mesajlar', 'Mesajlar', MessageCircle], ['/misafir-girisi', 'Misafir Girişi', UserRoundCheck], ['/danisma', 'Danışma Çizelgesi', CalendarRange], ['/talepler', 'Arıza ve İstekler', Wrench], ['/araclar', 'Araç Plakaları', Car], ['/operasyon', 'Kargo ve Olaylar', Package], ['/personel', 'Personel ve Vardiya', CalendarClock], ['/gorevler', 'Görevler', ClipboardList], ['/malzeme', 'Malzeme Listeleri', ListChecks], ['/isitma', 'Isıtma', Flame]] },
+    { baslik: 'Günlük işler', m: [['/mesajlar', 'Mesajlar', MessageCircle], ['/misafir-girisi', 'Misafir Girişi', UserRoundCheck], ['/danisma', 'Danışma Çizelgesi', CalendarRange], ['/talepler', 'Arıza ve İstekler', Wrench], ['/istekler', 'Bildirilen İstekler', Inbox], ['/araclar', 'Araç Plakaları', Car], ['/operasyon', 'Kargo ve Olaylar', Package], ['/personel', 'Personel ve Vardiya', CalendarClock], ['/gorevler', 'Görevler', ClipboardList], ['/malzeme', 'Malzeme Listeleri', ListChecks], ['/isitma', 'Isıtma', Flame]] },
     { baslik: 'Yönetim', m: [['/duyurular', 'Duyurular', Megaphone], ['/kurul', 'Proje ve Genel Kurul', Landmark], ['/demirbas', 'Demirbaş ve Stok', Boxes], ['/ayarlar', 'Ayarlar', Settings]] }],
   guvenlik: [{ m: [['/', 'Ana Ekran', Home], ['/mesajlar', 'Mesajlar', MessageCircle], ['/misafir-girisi', 'Misafir Girişi', UserRoundCheck], ['/araclar', 'Araç Plakaları', Car], ['/operasyon', 'Kayıtlar', DoorOpen], ['/vardiyam', 'Vardiyam', CalendarClock], ['/talepler', 'Talepler', Wrench], ['/duyurular', 'Duyurular', Megaphone]] }],
   danisma: [{ m: [['/', 'Ana Ekran', Home], ['/mesajlar', 'Mesajlar', MessageCircle], ['/misafir-girisi', 'Misafir Girişi', UserRoundCheck], ['/danisma', 'Danışma Çizelgesi', CalendarRange], ['/talepler', 'Arıza ve İstekler', Wrench], ['/araclar', 'Araç Plakaları', Car], ['/operasyon', 'Kargo ve Olaylar', DoorOpen], ['/vardiyam', 'Vardiyam', CalendarClock], ['/islerim', 'İşlerim', ClipboardList], ['/qr', 'Giriş kodu ekranı', ShieldCheck], ['/duyurular', 'Duyurular', Megaphone]] }],
@@ -26,7 +26,7 @@ const KISA: Record<string, string> = { '/': 'Ana', '/aidat': 'Aidat', '/personel
 export function Kabuk({ children }: { children: ReactNode }) {
   const { ben, ayar, cik } = useOturum(); const [acik, setAcik] = useState(false), [bild, setBild] = useState(false); const [cevrim, setCevrim] = useState(navigator.onLine); const yer = useLocation(), git = useNavigate()
   const b = useVeri(() => oku('bildirimler', q => q.order('created_at', { ascending: false }), 50)); const okunmamis = (b.veri ?? []).filter(x => !x.okundu).length
-  useEffect(() => { setAcik(false); window.scrollTo(0, 0); void b.yenile() }, [yer.pathname]) // eslint-disable-line
+  useEffect(() => { setAcik(false); window.scrollTo(0, 0); void b.yenile() }, [yer.pathname, yer.search]) // eslint-disable-line
   useEffect(() => { const c = document.documentElement.classList; c.toggle('calisan', ['guvenlik', 'danisma', 'kapici'].includes(ben.rol)); return () => c.remove('calisan') }, [ben.rol])
   useEffect(() => { const f = () => setCevrim(navigator.onLine); addEventListener('online', f); addEventListener('offline', f); const o = () => void b.yenile(); addEventListener('bildirim-oku', o); const z = setInterval(() => document.visibilityState === 'visible' && b.yenile(), 60000); return () => { removeEventListener('online', f); removeEventListener('offline', f); removeEventListener('bildirim-oku', o); clearInterval(z) } }, []) // eslint-disable-line
   const gruplar = MENU[ben.rol].map((g, i) => ({ ...g, m: [...g.m.filter(x => x[0] !== '/giderlerim' || ben.giderlerim), ...(ayar.rezervasyon?.aktif && i === MENU[ben.rol].length - 1 && ['yonetici', 'danisma', 'sakin'].includes(ben.rol) ? [['/rezervasyon', 'Rezervasyon', CalendarDays] as M] : [])] })); const hepsi = gruplar.flatMap(g => g.m)
@@ -36,7 +36,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
   useEffect(() => { void bildirimEsitle(ben.id); if (!('serviceWorker' in navigator)) return; const f = (e: MessageEvent) => { if (e.data === 'bildirim') void b.yenile(); else if (e.data?.git) ackapa(String(e.data.git)) }; navigator.serviceWorker.addEventListener('message', f); return () => navigator.serviceWorker.removeEventListener('message', f) }, [ben.id]) // eslint-disable-line
   const menu = (
     <nav aria-label="Ana menü" className="flex-1 overflow-y-auto px-2.5 py-3">{gruplar.map((g, i) => <div key={i} className={i ? 'mt-4' : ''}>{g.baslik && <h2 className="mb-1 px-3 text-sm font-medium text-soluk">{g.baslik}</h2>}<ul className="space-y-0.5">{g.m.map(([y, ad, S]) => <li key={y}>
-      <NavLink end={y === '/'} to={y} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-kontrol px-3 font-medium lg:min-h-10', isActive ? 'bg-yuzey text-anametin shadow-[0_0_0_1px_var(--cizgi)]' : 'text-soluk hover:bg-yuzey2 hover:text-metin')}><S className="size-[18px] shrink-0" aria-hidden />{ad}</NavLink></li>)}</ul></div>)}</nav>)
+      <NavLink end={y === '/'} to={y} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-kontrol px-3 font-medium lg:min-h-10', isActive ? 'bg-yuzey text-anametin shadow-[0_0_0_1px_var(--cizgi)]' : 'text-soluk hover:bg-yuzey2 hover:text-metin')}><S className="size-[18px] shrink-0" aria-hidden />{ad}</NavLink></li>)}</ul></div>)}{['sakin', 'yonetici'].includes(ben.rol) && <NobetMenu />}</nav>)
   const alt = (<div className="border-t p-2.5"><NavLink to="/hesabim" className="flex min-h-12 items-center gap-3 rounded-kontrol px-3 hover:bg-yuzey2"><CircleUser className="size-6 shrink-0 text-soluk" aria-hidden /><span className="min-w-0"><span className="block truncate font-semibold leading-tight">{ben.ad}</span><span className="text-sm text-soluk">{ROL[ben.rol]} · Hesabım</span></span></NavLink><button type="button" onClick={cik} className="flex min-h-11 w-full items-center gap-3 rounded-kontrol px-3 font-medium text-soluk hover:bg-yuzey2 hover:text-metin"><LogOut className="size-[18px]" aria-hidden />Çıkış yap</button></div>)
   const marka = <span className="flex min-w-0 items-center gap-2.5"><img src="./simge.svg" alt="" className="size-8 rounded-lg" /><span className="truncate font-bold">{ben.site_ad}</span></span>
   return (
@@ -60,6 +60,12 @@ export function Kabuk({ children }: { children: ReactNode }) {
       {hepsiniSil && <Onay baslik="Bütün bildirimleri sil" dugme="Tümünü sil" is={() => cagir('bildirim_sil', { p_id: null })} kapat={() => setHS(false)} sonra={b.yenile}>Okumadıklarınız dahil bütün bildirimleriniz silinecek.</Onay>}
     </div>
   )
+}
+/** Menünün altında o anki nöbetçi; dokununca mesaj ekranı açılır */
+function NobetMenu() {
+  const v = useVeri(() => cagir<Satir[]>('nobetci')); useTazele(v.yenile); const yer = useLocation(); if (!v.veri?.length) return null
+  const c = 'flex min-h-11 items-center gap-3 rounded-kontrol px-3 py-1.5 font-semibold', N = ({ x }: { x: Satir }) => <><UserRoundCheck className="size-[18px] shrink-0 text-iyi" aria-hidden /><span className="min-w-0 flex-1 truncate">{x.ad}</span></>
+  return <div className="mt-4 border-t pt-4"><h2 className="mb-1 px-3 text-sm font-medium text-soluk">Nöbetçi</h2><ul>{v.veri.map(x => { const y = '/mesajlar?kisi=' + x.kullanici_id; return <li key={x.ad}>{x.kullanici_id ? <Link to={y} aria-label={`Nöbetçi ${x.ad}, mesaj yaz`} className={cx(c, yer.pathname + yer.search === y ? 'bg-yuzey text-anametin shadow-[0_0_0_1px_var(--cizgi)]' : 'hover:bg-yuzey2')}><N x={x} /><MessageCircle className="size-4 shrink-0 text-soluk" aria-hidden /></Link> : <span className={c} title="Uygulama hesabı yok, mesaj gönderilemez"><N x={x} /></span>}</li> })}</ul></div>
 }
 function Cekmece({ children, kapat }: { children: ReactNode; kapat: () => void }) {
   const [d, setD] = useState<HTMLDialogElement | null>(null)

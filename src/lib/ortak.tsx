@@ -25,7 +25,7 @@ export function Belge({ yol, ad = 'Belgeyi aç' }: { yol?: string | null; ad?: s
 }
 /** 0500 000 00 00 → 90500… ; yurt dışı numarası + ile yazılır */
 export const waNumara = (t?: string | null) => { const r = (t ?? '').replace(/\D/g, ''); if (/^0?5\d{9}$/.test(r)) return '90' + r.replace(/^0/, ''); return r.length >= 11 && r.length <= 15 ? r : null }
-export const Telefon = ({ t }: { t?: string | null }) => (t ? <a className="inline-flex min-h-9 items-center font-medium text-anametin underline underline-offset-4" href={'tel:' + t.replace(/\s/g, '')}>{t}</a> : <>–</>)
+export const Telefon = ({ t }: { t?: string | null }) => (t ? <a className="inline-flex min-h-9 items-center whitespace-nowrap font-medium text-anametin underline underline-offset-4" href={'tel:' + t.replace(/\s/g, '')}>{t}</a> : <>–</>)
 /** Personelin görebildiği daire rehberi: borç içermez */
 export function useRehber() {
   const v = useVeri(() => cagir<Satir[]>('daire_rehberi')); const l = v.veri

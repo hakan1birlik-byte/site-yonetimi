@@ -56,7 +56,8 @@ Deno.serve(async (istek: Request) => {
       const { data: izin, error: de } = await yonetim.rpc('deneme_yaz', { p_telefon: await ozet('tel:' + String(g.telefon ?? '').replace(/\D/g, '').slice(-10)), p_ip: await ozet('ip:' + ip), p_tur: 'kayit' })
       if (de) throw de
       if (!izin) return yanit({ hata: 'Çok fazla başvuru yapıldı. Bir saat sonra yeniden deneyin.' }, 429)
-      const p = Object.fromEntries(['rol', 'ad', 'soyad', 'telefon', 'eposta', 'daire_no', 'iliski', 'aydinlatma', 'kosullar'].map(k => [k, metin(g[k])]))
+      const p: Record<string, unknown> = Object.fromEntries(['rol', 'ad', 'soyad', 'telefon', 'eposta', 'daire_no', 'iliski', 'aydinlatma', 'kosullar'].map(k => [k, metin(g[k])]))
+      if (p.iliski === 'kiraci') p.kira = Object.fromEntries(['baslangic', 'bitis', 'sahip_ad', 'sahip_telefon', 'sahip_eposta', 'notlar'].map(k => [k, metin(g.kira?.[k])]))
       const d = await yonetim.rpc('basvuru_denetle', { p })
       if (d.error) return yanit({ hata: d.error.message }, 400)
       if (d.data === 'tamam') {

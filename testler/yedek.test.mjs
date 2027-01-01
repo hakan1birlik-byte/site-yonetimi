@@ -7,7 +7,7 @@ test('yedek boş veritabanına geri yüklenir, kayıt ve toplamlar aynı kalır'
   const { db, k } = await dolu()
   const tablolar = readFileSync(new URL('../src/ekran/ayarlar.tsx', import.meta.url), 'utf8').match(/YEDEK_TABLOLAR = \[(.*?)\]/s)[1].match(/[a-z_]+/g)
   const hepsi = (await db.query("select tablename t from pg_tables where schemaname='public'")).rows.map(r => r.t)
-  assert.deepEqual(hepsi.filter(t => !tablolar.includes(t)).sort(), ['anket_oylari', 'bildirimler', 'daire_giderleri', 'giris_denemeleri', 'kayit_basvurulari', 'mesajlar', 'push_abonelikleri'], 'yedeğe girmeyen tablo var')
+  assert.deepEqual(hepsi.filter(t => !tablolar.includes(t)).sort(), ['anket_oylari', 'bildirimler', 'daire_giderleri', 'giris_denemeleri', 'kayit_basvurulari', 'mesaj_arsivi', 'mesajlar', 'push_abonelikleri'], 'yedeğe girmeyen tablo var')
   const y = { surum: 1, tablolar: {} }
   await olarak(db, k.yonetici, async tx => { for (const t of tablolar) y.tablolar[t] = (await tx.query(`select to_jsonb(x) j from (select ${t === 'siteler' ? 'id,ad,adres,daire_sayisi,created_at' : '*'} from ${t}) x`)).rows.map(r => r.j) })
   const yeni = await kur()
