@@ -1,4 +1,4 @@
-import { CalendarClock, Car, DoorOpen, Flame, LogIn, LogOut, Package, PackageCheck, QrCode, ShieldAlert, Footprints, StickyNote, Wrench, Boxes, UserPlus, Phone, type LucideIcon } from 'lucide-react'
+import { CalendarClock, Car, DoorOpen, Flame, LogIn, LogOut, Package, PackageCheck, QrCode, ShieldAlert, Footprints, StickyNote, Wrench, Boxes, ListChecks, UserPlus, Phone, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ayBasi, ayEkle, ayGunleri, bugun, daireUzun, gunAdi, gunEkle, haftaGunu, ILISKI, saat, sade, sayi, sureDk, tarih, zaman, type Satir } from '../lib/bicim'
@@ -13,7 +13,6 @@ import { KargoForm, KargoTeslim, OlayForm, ZiyaretciForm } from './operasyon'
 import { IslerimListe } from './gorevler'
 import { KazanForm } from './isitma'
 import { TalepForm } from './talepler'
-import { MalzemeForm } from './demirbas'
 
 /** Vardiya düğmesi: güvenlikte önce devir notu okunur */
 function VardiyaKarti() {
@@ -72,7 +71,7 @@ export function AnaDanisma() {
 }
 export function AnaKapici() {
   const { ben } = useOturum(), [p, setP] = useState<string | null>(null), k = () => setP(null)
-  return <div className="space-y-5 text-base"><Baslik>Merhaba, {ben.ad.replace(/^DEMO\s+/, '').split(' ')[0]}</Baslik><VardiyaKarti /><IslerimListe /><Izgara><Buyuk s={Flame} onClick={() => setP('kz')}>Kazan kaydı</Buyuk><Buyuk s={Wrench} to="/talepler">Arızalar</Buyuk><Buyuk s={Boxes} onClick={() => setP('m')}>Malzeme iste</Buyuk><Buyuk s={Boxes} to="/malzeme">Stoktan düş</Buyuk></Izgara>{p === 'kz' && <KazanForm kapat={k} sonra={k} />}{p === 'm' && <MalzemeForm kapat={k} />}</div>
+  return <div className="space-y-5 text-base"><Baslik>Merhaba, {ben.ad.replace(/^DEMO\s+/, '').split(' ')[0]}</Baslik><VardiyaKarti /><IslerimListe /><Izgara><Buyuk s={Flame} onClick={() => setP('kz')}>Kazan kaydı</Buyuk><Buyuk s={Wrench} to="/talepler">Arızalar</Buyuk><Buyuk s={ListChecks} to="/malzeme?sekme=iste">Malzeme iste</Buyuk><Buyuk s={Boxes} to="/malzeme?sekme=stok">Stoktan düş</Buyuk></Izgara>{p === 'kz' && <KazanForm kapat={k} sonra={k} />}</div>
 }
 
 export function Vardiyam() {

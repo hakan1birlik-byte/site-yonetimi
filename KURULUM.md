@@ -26,7 +26,7 @@ Adımları sırayla yapın. Ücretsiz planlar başlangıç için yeterlidir. Hi�
 ## 2. Tabloları kurun
 
 1. Supabase'de **SQL Editor** ekranını açın.
-2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1700_personel_onayi.sql` ile bitirin.
+2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1800_malzeme_listesi.sql` ile bitirin.
 3. Her dosyanın tamamını kopyalayıp yapıştırın ve **Run** deyin. "Success" görmeden sonrakine geçmeyin. Hata çıkarsa durun ve hata metnini bana gönderin.
 
 ## 3. Yönetici hesabını açın
@@ -112,7 +112,7 @@ Var olan kayıtlar yedekteki hallerine döner, silinenler geri gelir. Yedekten s
 | Sıcak su | Merkezi değil | Ayarlar > Isıtma |
 | Kazan sınırları | Boş. Yetkili servisin değerlerini girin | Ayarlar > Isıtma |
 | Güvenlik | 7 gün 24 saat, aynı anda bir kişi | Ayarlar > Vardiya ve mesai |
-| Danışma ve kapıcı | Hafta içi 09.00–18.00, bir saat ara | Ayarlar > Vardiya ve mesai |
+| Danışma ve bina görevlisi | Hafta içi 09.00–18.00, bir saat ara | Ayarlar > Vardiya ve mesai |
 | Yeniden değerleme oranı | 2027 için %27,83 girili. Resmî Gazete'den doğrulayın | Ayarlar > Aidat ve borç |
 
 Hukuki oran ve süreler genel bilgiye göre girildi. Kullanmadan önce yönetim planınıza göre hukukçunuza ve mali müşavirinize kontrol ettirin.

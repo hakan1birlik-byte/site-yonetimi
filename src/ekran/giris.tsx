@@ -14,7 +14,7 @@ type Ekran = 'sakin' | 'danisma' | 'kapici' | 'yonetici'
 const EKRAN: Record<Ekran, { ad: string; alt: string; S: LucideIcon }> = {
   sakin: { ad: 'Daire sakini', alt: 'Aidat, arıza, araç ve misafir', S: House },
   danisma: { ad: 'Danışma görevlisi', alt: 'Danışma ve güvenlik personeli', S: ConciergeBell },
-  kapici: { ad: 'Kapıcı', alt: 'İşler, arızalar ve kazan dairesi', S: Wrench },
+  kapici: { ad: 'Bina görevlisi', alt: 'İşler, arızalar ve kazan dairesi', S: Wrench },
   yonetici: { ad: 'Yönetici girişi', alt: '', S: ShieldCheck },
 }
 const saklanan = (k: string) => { try { return localStorage.getItem(k) ?? '' } catch { return '' } }

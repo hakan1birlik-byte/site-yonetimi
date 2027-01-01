@@ -53,7 +53,7 @@ export const daireKisa = (d: Satir) => (coklu ? `${d.blok} / ${d.kapi_no}` : `Da
 export const daireUzun = (d: Satir) => (coklu ? `${d.blok} Blok, daire ${d.kapi_no}` : `Daire ${d.kapi_no}`)
 export const ILISKI: Record<string, string> = { malik: 'Malik', kiraci: 'Kiracı', aile: 'Aile bireyi' }
 
-export const ROL: Record<string, string> = { yonetici: 'Yönetici', guvenlik: 'Güvenlik', danisma: 'Danışma', kapici: 'Kapıcı', sakin: 'Sakin' }
+export const ROL: Record<string, string> = { yonetici: 'Yönetici', guvenlik: 'Güvenlik', danisma: 'Danışma', kapici: 'Bina görevlisi', sakin: 'Sakin' }
 export const KALEM: Record<string, string> = { aidat: 'Aidat', isinma: 'Isınma', sicak_su: 'Sıcak su', demirbas: 'Demirbaş', ek_odeme: 'Ek ödeme', gecikme: 'Gecikme tazminatı', acilis: 'Açılış borcu', diger: 'Diğer' }
 export const YONTEM: Record<string, string> = { nakit: 'Nakit', havale: 'Havale/EFT', kart: 'Kart' }
 export const DAGITIM: Record<string, string> = { esit: 'Eşit', arsa_payi: 'Arsa payı', m2: 'm²', tip: 'Daire tipi', elle: 'Elle' }
