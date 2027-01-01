@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ayAdi, ayBasi, ayEkle, bugun, para, secenek, tarih, type Satir } from '../lib/bicim'
 import { daireAdi, Belge, useDaireler } from '../lib/ortak'
 import { useOturum } from '../lib/oturum'
-import { db, degistir, ekle, oku, sil, useVeri } from '../lib/veri'
+import { degistir, dosyaSil, ekle, oku, sil, useVeri } from '../lib/veri'
 import { FormPencere, Onay, type FAlan } from '../ui/form'
 import { Baslik, Bos, Dugme, Durumlu, IsDugme, Kart, Olculer, Rozet } from '../ui/temel'
 
@@ -13,7 +13,6 @@ const durum = (x: Satir) => (x.odendi ? 'odendi' : x.son_odeme && x.son_odeme < 
 const uzanti = (y?: string | null) => (y ? (y.split('.').pop() ?? '').toUpperCase().replace('JPEG', 'JPG') : null)
 /** Dosya türü rozeti: 21st.dev Document Upload'dan (uploadcn, MIT) uyarlandı */
 const Tur = ({ x }: { x: Satir }) => { const S = SIMGE[x.tur] ?? FileText, u = uzanti(x.dosya_yol); return <span className="relative grid size-12 shrink-0 place-items-center rounded-xl bg-anaacik text-anametin"><S className="size-5" aria-hidden />{u && <span className="absolute -bottom-1.5 rounded border bg-yuzey px-1 text-[11px] font-bold leading-4">{u}</span>}</span> }
-const dosyaSil = async (y?: string | null) => { if (y) { const { error } = await db.storage.from('belgeler').remove([y]); if (error) throw error } }
 
 export function Giderlerim() {
   const { ben } = useOturum(), dr = useDaireler(); const [p, setP] = useState<{ t: 'gider' | 'sozlesme' | 'sil'; x?: Satir; tur?: string } | null>(null)

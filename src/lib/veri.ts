@@ -68,8 +68,8 @@ export function useVeri<T>(getir: () => Promise<T>, bagli: unknown[] = []) {
 }
 
 /** Açık ekranı dakikada bir ve sekmeye dönünce tazeler */
-export function useTazele(yenile: () => unknown) {
-  useEffect(() => { const f = () => { if (document.visibilityState === 'visible') void yenile() }; const z = setInterval(f, 60000); document.addEventListener('visibilitychange', f); return () => { clearInterval(z); document.removeEventListener('visibilitychange', f) } }, [yenile])
+export function useTazele(yenile: () => unknown, ms = 60000) {
+  useEffect(() => { const f = () => { if (document.visibilityState === 'visible') void yenile() }; const z = setInterval(f, ms); document.addEventListener('visibilitychange', f); return () => { clearInterval(z); document.removeEventListener('visibilitychange', f) } }, [yenile, ms])
 }
 
 /** Dosyayı özel alana yükler; yolu döndürür */
@@ -78,4 +78,6 @@ export async function dosyaYukle(klasor: string, dosya: File, ben: { id: string;
   const yol = `${ben.site_id}/${klasor}/${ben.id}/${crypto.randomUUID()}.${uz}`
   sonuc(await db.storage.from('belgeler').upload(yol, dosya, { contentType: dosya.type })); return yol
 }
+/** Yalnızca kuralların izin verdiği klasörlerde çalışır: kişinin kendi gider belgesi, yönetici için olay fotoğrafı */
+export const dosyaSil = async (yol?: string | null) => { if (yol) sonuc(await db.storage.from('belgeler').remove([yol])) }
 export const dosyaBaglantisi = async (yol: string) => (sonuc(await db.storage.from('belgeler').createSignedUrl(yol, 60)) as { signedUrl: string }).signedUrl

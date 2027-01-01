@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { daireKisa, tarih, zaman, type Satir } from '../lib/bicim'
 import { Belge, useEkip, useRehber } from '../lib/ortak'
 import { useOturum } from '../lib/oturum'
-import { cagir, degistir, ekle, oku, useVeri } from '../lib/veri'
-import { FormPencere, type FAlan } from '../ui/form'
+import { cagir, degistir, dosyaSil, ekle, oku, sil, useVeri } from '../lib/veri'
+import { FormPencere, Onay, type FAlan } from '../ui/form'
 import { Tablo } from '../ui/tablo'
 import { Baslik, Dugme, Durumlu, IsDugme, Kart, Rozet, Sekmeler } from '../ui/temel'
 
@@ -27,8 +27,8 @@ function Kargolar() {
   return <Kart dolgu={false} baslik="Kargo ve emanetler" eylem={<Dugme tur="ana" simge={Plus} onClick={() => setP({})}>Kargo teslim al</Dugme>}><Durumlu v={v}>{d => <Tablo satirlar={d} bos="Henüz kargo yok." suzgecler={[{ ad: 'Durum', ilk: d.some(x => x.durum === 'bekliyor') ? 'bekliyor' : '', secenekler: [{ deger: 'bekliyor', etiket: 'Bekliyor' }, { deger: 'teslim_edildi', etiket: 'Teslim edildi' }], uyar: (x, q) => x.durum === q }]} kolonlar={[{ baslik: 'Daire', deger: x => adi(r, x.daire_id) }, { baslik: 'Alıcı', deger: x => x.alici }, { baslik: 'Firma', deger: x => x.firma }, { baslik: 'Geliş', deger: x => x.created_at, tur: 'zaman' }, { baslik: 'Teslim alan', deger: x => x.teslim_alan && `${x.teslim_alan}, ${zaman(x.teslim_zamani)}` }, { baslik: 'Durum', deger: x => x.durum, hucre: x => <Rozet d={x.durum} /> }]} islem={x => <><Belge yol={x.foto_yol} ad="Fotoğraf" />{x.durum === 'bekliyor' && <Dugme boy="kucuk" tur="ana" onClick={() => setP({ x })}>Teslim et</Dugme>}</>} />}</Durumlu>{p && (p.x ? <KargoTeslim kargo={p.x} kapat={() => setP(null)} sonra={v.yenile} /> : <KargoForm kapat={() => setP(null)} sonra={v.yenile} />)}</Kart>
 }
 function Olaylar() {
-  const v = useVeri(() => oku('olaylar', q => q.order('created_at', { ascending: false }))); const [f, setF] = useState(false)
-  return <Kart dolgu={false} baslik="Olay defteri" eylem={<Dugme tur="ana" simge={Plus} onClick={() => setF(true)}>Olay kaydet</Dugme>}><Durumlu v={v}>{d => <Tablo satirlar={d} disaAd="Olay defteri" bos="Kayıtlı olay yok." kolonlar={[{ baslik: 'Olay', deger: x => x.tur }, { baslik: 'Zaman', deger: x => x.created_at, tur: 'zaman' }, { baslik: 'Açıklama', deger: x => x.aciklama }, { baslik: 'Önem', deger: x => x.onem, hucre: x => <Rozet d={x.onem} /> }, { baslik: 'Yazan', deger: x => x.yazan }]} islem={x => <Belge yol={x.foto_yol} ad="Fotoğraf" />} />}</Durumlu>{f && <OlayForm kapat={() => setF(false)} sonra={v.yenile} />}</Kart>
+  const { ben } = useOturum(), [s, setS] = useState<Satir | null>(null); const v = useVeri(() => oku('olaylar', q => q.order('created_at', { ascending: false }))); const [f, setF] = useState(false)
+  return <Kart dolgu={false} baslik="Olay defteri" eylem={<Dugme tur="ana" simge={Plus} onClick={() => setF(true)}>Olay kaydet</Dugme>}><Durumlu v={v}>{d => <Tablo satirlar={d} disaAd="Olay defteri" bos="Kayıtlı olay yok." kolonlar={[{ baslik: 'Olay', deger: x => x.tur }, { baslik: 'Zaman', deger: x => x.created_at, tur: 'zaman' }, { baslik: 'Açıklama', deger: x => x.aciklama }, { baslik: 'Önem', deger: x => x.onem, hucre: x => <Rozet d={x.onem} /> }, { baslik: 'Yazan', deger: x => x.yazan }]} islem={x => <><Belge yol={x.foto_yol} ad="Fotoğraf" />{ben.rol === 'yonetici' && <Dugme boy="kucuk" onClick={() => setS(x)}>Sil</Dugme>}</>} />}</Durumlu>{s && <Onay baslik="Olayı sil" dugme="Sil" is={async () => { await sil('olaylar', s.id); await dosyaSil(s.foto_yol).catch(() => {}) }} kapat={() => setS(null)} sonra={v.yenile}>{zaman(s.created_at)} tarihli “{s.tur}” kaydı ve varsa fotoğrafı silinecek. Bu işlem geri alınamaz.</Onay>}{f && <OlayForm kapat={() => setF(false)} sonra={v.yenile} />}</Kart>
 }
 function Devriye() {
   const { ben } = useOturum(); const v = useVeri(async () => { const [n, d] = await Promise.all([oku('devriye_noktalari', q => q.order('sira')), oku('devriyeler', q => q.order('created_at', { ascending: false }), 1000)]); return { n, d } }); const [p, setP] = useState<Satir | null>(null)

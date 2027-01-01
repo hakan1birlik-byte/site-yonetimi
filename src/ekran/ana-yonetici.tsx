@@ -7,10 +7,11 @@ import { daireSirasi } from '../lib/ortak'
 import { Baslik, Bos, cx, Dugme, DURUM, Durumlu, Ilerleme, Kart, Olculer, Rozet, TON } from '../ui/temel'
 import { DaireKarti } from './daireler'
 import { Basvurular } from './degisiklikler'
+import { NobetKarti } from './mesajlar'
 
 export function AnaYonetici() {
   const v = useVeri(async () => { const [o, d] = await Promise.all([cagir('yonetici_ozet'), oku('daire_bakiye')]); return { o, d } }); useTazele(v.yenile)
-  return <><Baslik alt={`${tarih(bugun())} ${gunAdi(bugun(), 'long')}`} eylem={<Dugme simge={RefreshCw} onClick={v.yenile} bekliyor={v.yukleniyor}>Yenile</Dugme>}>Ana Ekran</Baslik><Basvurular sonra={v.yenile} /><Durumlu v={v}>{({ o, d }) => <Icerik o={o} d={d} yenile={v.yenile} />}</Durumlu></>
+  return <><Baslik alt={`${tarih(bugun())} ${gunAdi(bugun(), 'long')}`} eylem={<Dugme simge={RefreshCw} onClick={v.yenile} bekliyor={v.yukleniyor}>Yenile</Dugme>}>Ana Ekran</Baslik><Basvurular sonra={v.yenile} /><div className="mb-5"><NobetKarti /></div><Durumlu v={v}>{({ o, d }) => <Icerik o={o} d={d} yenile={v.yenile} />}</Durumlu></>
 }
 function Icerik({ o, d, yenile }: { o: Satir; d: Satir[]; yenile: () => void }) {
   const t = o.tahsilat, oran = t.tahakkuk ? (t.tahsil / t.tahakkuk) * 100 : 0, son = o.isitma.son

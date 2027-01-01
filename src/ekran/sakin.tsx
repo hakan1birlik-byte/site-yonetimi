@@ -10,6 +10,7 @@ import { Tablo } from '../ui/tablo'
 import { Baslik, cx, Dugme, Durumlu, IsDugme, Kart, Rozet, Sekmeler, Uyari } from '../ui/temel'
 import { makbuzIndir } from './aidat-ortak'
 import { IsinmaHesabi } from './isitma'
+import { NobetKarti } from './mesajlar'
 import { TalepForm } from './talepler'
 
 function OdemeBildir({ d, kapat, sonra }: { d: Satir[]; kapat: () => void; sonra?: () => void }) {
@@ -23,7 +24,7 @@ function Hizli({ s: S, ad, alt, is, to }: { s: LucideIcon; ad: string; alt: stri
 export function AnaSakin() {
   const { ben } = useOturum(); const [p, setP] = useState<string | null>(null), k = () => setP(null)
   const v = useVeri(async () => { const [b, kg, du, ok, t, od, ar] = await Promise.all([oku('daire_bakiye'), oku('kargolar', q => q.eq('durum', 'bekliyor')), oku('duyurular', q => q.order('created_at', { ascending: false })), oku('duyuru_okumalari'), oku('talepler', q => q.in('durum', ['yeni', 'devam'])), oku('odeme_bildirimleri', q => q.eq('durum', 'bekliyor')), oku('araclar')]); const o = new Set(ok.map(x => x.duyuru_id)); return { b, kg, du: du.filter(x => !o.has(x.id) && (!x.bitis || x.bitis >= bugun())), t, od, ar } })
-  return <><Baslik>Merhaba, {ben.ad.replace(/^DEMO\s+/, '').split(' ')[0]}</Baslik><Durumlu v={v}>{({ b, kg, du, t, od, ar }) => <div className="space-y-5">
+  return <><Baslik>Merhaba, {ben.ad.replace(/^DEMO\s+/, '').split(' ')[0]}</Baslik><div className="mb-5"><NobetKarti /></div><Durumlu v={v}>{({ b, kg, du, t, od, ar }) => <div className="space-y-5">
     {!b.length && <Uyari>Hesabınıza bağlı daire yok. Site yönetimine başvurun.</Uyari>}
     {b.map(x => <Kart key={x.daire_id}><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-soluk">{daireUzun(x)}</p><p className={'text-4xl font-bold tabular-nums ' + (x.bakiye > 0 && x.odeme_durumu === 'gecikti' ? 'text-kotu' : '')}>{para(Math.abs(x.bakiye))}</p><p className="mt-1">{x.bakiye > 0 ? <>{x.en_eski_vade && (x.en_eski_vade < bugun() ? `Son ödeme tarihi ${tarih(x.en_eski_vade)} idi` : `Son ödeme tarihi ${tarih(x.en_eski_vade)}`)}{x.gecikme > 0 && `, ${para(x.gecikme)} gecikme tazminatı dahil`}</> : x.bakiye < 0 ? 'Fazla ödemeniz var. Sonraki borcunuzdan düşülür.' : 'Borcunuz yok.'}</p></div><div className="flex flex-wrap gap-2">{x.bakiye > 0 && <Dugme tur="ana" boy="buyuk" simge={Banknote} onClick={() => setP('o')}>Ödeme yaptım</Dugme>}<Link to="/borcum" className="inline-flex min-h-14 items-center px-2 font-semibold text-anametin underline underline-offset-4">Ayrıntılar</Link></div></div></Kart>)}
     {od.length > 0 && <Uyari ton="ana">{para(od.reduce((a, x) => a + x.tutar, 0))} tutarındaki ödeme bildiriminiz yönetim onayını bekliyor.</Uyari>}{kg.length > 0 && <Uyari ton="ana" eylem={<Link to="/misafir" className="font-semibold underline">Gör</Link>}>Danışmada {kg.length} kargonuz bekliyor.</Uyari>}
