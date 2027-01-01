@@ -17,10 +17,10 @@ const dosyaSil = async (y?: string | null) => { if (y) { const { error } = await
 
 export function Giderlerim() {
   const { ben } = useOturum(), dr = useDaireler(); const [p, setP] = useState<{ t: 'gider' | 'sozlesme' | 'sil'; x?: Satir; tur?: string } | null>(null)
-  const v = useVeri(async () => { const [g, k] = await Promise.all([oku('daire_giderleri', q => q.order('donem', { ascending: false }).order('son_odeme').order('created_at', { ascending: false })), oku('daire_kisileri', q => q.eq('iliski', 'kiraci'))]); return { g, d: k.filter(x => !x.bitis || x.bitis >= bugun()).map(x => x.daire_id as string) } })
-  if (!ben.kiraci) return <><Baslik>Daire Giderlerim</Baslik><Kart><Bos baslik="Bu bölüm kiracılar içindir.">Kiracı olarak kayıtlı değilseniz ve bir yanlışlık olduğunu düşünüyorsanız site yönetimine başvurun.</Bos></Kart></>
+  const v = useVeri(async () => { const [g, k] = await Promise.all([oku('daire_giderleri', q => q.order('donem', { ascending: false }).order('son_odeme').order('created_at', { ascending: false })), oku('daire_kisileri', q => q.in('iliski', ['kiraci', 'malik']))]); return { g, d: [...new Set(k.filter(x => x.kisi_id === ben.kisi_id && (!x.bitis || x.bitis >= bugun())).map(x => x.daire_id as string))] } })
+  if (!ben.giderlerim) return <><Baslik>Daire Giderlerim</Baslik><Kart><Bos baslik="Bu bölüm malik ve kiracılar içindir.">Malik veya kiracı olduğunuz halde bunu görüyorsanız site yönetimine başvurun.</Bos></Kart></>
   return <><Baslik eylem={<Dugme tur="ana" simge={Plus} onClick={() => setP({ t: 'gider' })}>Gider ekle</Dugme>}>Daire Giderlerim</Baslik>
-    <p className="mb-5 flex items-start gap-2 text-soluk"><Lock className="mt-0.5 size-5 shrink-0" aria-hidden />Buraya eklediklerinizi yalnızca siz görürsünüz. Yönetici, görevliler ve ev sahibiniz göremez.</p>
+    <p className="mb-5 flex items-start gap-2 text-soluk"><Lock className="mt-0.5 size-5 shrink-0" aria-hidden />Buraya eklediklerinizi yalnızca siz görürsünüz. Yönetici, görevliler ve dairenin diğer sakinleri göremez.</p>
     <Durumlu v={v}>{({ g, d }) => {
       const soz = g.filter(x => x.tur === 'sozlesme'), gider = g.filter(x => x.tur !== 'sozlesme'), ay = ayBasi(), bu = gider.filter(x => x.donem === ay), top = (l: Satir[]) => l.reduce((t, x) => t + (x.tutar ?? 0), 0), acik = gider.filter(x => !x.odendi), aylar = [...new Set(gider.map(x => x.donem as string))]
       const daire: FAlan[] = d.length > 1 ? [{ ad: 'daire_id', etiket: 'Daire', tur: 'secim', zorunlu: true, secenekler: d.map(i => ({ deger: i, etiket: daireAdi(dr.bul.get(i)) })) }] : []
