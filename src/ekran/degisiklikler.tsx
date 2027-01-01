@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { daireKisa, ILISKI, ROL, sade, zaman, type Satir } from '../lib/bicim'
 import { Telefon, useRehber } from '../lib/ortak'
-import { cagir, oku, useVeri } from '../lib/veri'
+import { cagir, oku, useTazele, useVeri } from '../lib/veri'
 import { FormPencere, Gerekce, Onay } from '../ui/form'
 import { Dugme, IsDugme, Kart, Rozet, Uyari } from '../ui/temel'
 
@@ -27,19 +27,20 @@ export function Taleplerim({ telefon, surum }: { telefon?: boolean; surum?: unkn
 }
 /** Yönetici: kendi kaydını yapan sakin ve personel. Onaylanmadan hesap çalışmaz. */
 export function Basvurular({ sonra }: { sonra: () => void }) {
-  const v = useVeri(() => cagir<Satir[]>('basvurular')); const [red, setRed] = useState<Satir | null>(null), [kart, setKart] = useState<Satir | null>(null); const bitti = () => { void v.yenile(); sonra() }
-  if (v.hata) return <div className="mb-5"><Uyari ton="kotu">{v.hata}</Uyari></div>
+  const v = useVeri(() => cagir<Satir[]>('basvurular')); useTazele(v.yenile); const [red, setRed] = useState<Satir | null>(null), [sifre, setSifre] = useState<Satir | null>(null), [kart, setKart] = useState<Satir | null>(null); const bitti = () => { void v.yenile(); sonra() }
+  if (v.hata && !v.veri) return <div className="mb-5"><Uyari ton="kotu">{v.hata}</Uyari></div>
   if (!v.veri?.length) return null
   return <div className="mb-5"><Kart dolgu={false} baslik={`Kayıt başvuruları (${v.veri.length})`} alt="Onaylamadan hesap çalışmaz. Tanımadığınız kişiyi onaylamadan önce arayın; telefonun ona ait olduğu otomatik doğrulanmaz."><ul className="mt-3 divide-y border-t">{v.veri.map(x => <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"><div className="min-w-0"><p className="font-semibold">{x.ad} <span className="font-normal text-soluk">{x.rol === 'sakin' ? `${daireKisa(x)}, ${ILISKI[x.iliski]}` : ROL[x.rol]}</span></p><p className="flex flex-wrap items-center gap-x-3"><Telefon t={x.telefon} /><span className="text-sm text-soluk">{zaman(x.zaman)}</span></p>
-    <p className={'text-sm ' + (x.eslesen ? 'text-iyi' : 'text-uyari')}>{x.eslesen ? `Telefonu listenizde ${x.eslesen} adına kayıtlı.` : x.rol === 'sakin' ? `Bu telefon dairenin kayıtlarında yok.${x.dairedekiler ? ` Dairede kayıtlı: ${x.dairedekiler}.` : ' Dairede kayıtlı kimse yok.'} Onaylarsanız sakin olarak eklenir.` : 'Telefonu personel kartlarında yok. Onaylarken yeni kart açabilir veya var olan kartına bağlayabilirsiniz.'}</p></div>
-    <div className="flex gap-2">{x.rol === 'sakin' || x.eslesen ? <IsDugme tur="ana" is={() => cagir('basvuru_karar', { p_id: x.id, p_onay: true })} basari={`${x.ad} artık giriş yapabilir.`} sonra={bitti}>Onayla</IsDugme> : <Dugme tur="ana" onClick={() => setKart(x)}>Onayla</Dugme>}<Dugme onClick={() => setRed(x)}>Reddet</Dugme></div></li>)}</ul></Kart>
+    <p className={'text-sm ' + (x.eslesen && !x.hesap ? 'text-iyi' : 'text-uyari')}>{x.hesap ? `Bu telefonla ${x.hesap} adına zaten hesap var. ${x.hesap_acik ? 'Onaylarsanız yeni hesap açılmaz, o hesabın şifresi başvuruda belirlenen şifreyle değişir.' : 'Hesap kapalı; önce Ayarlar > Kullanıcılar ekranından açın.'}` : x.eslesen ? `Telefonu listenizde ${x.eslesen} adına kayıtlı.` : x.rol === 'sakin' ? `Bu telefon dairenin kayıtlarında yok.${x.dairedekiler ? ` Dairede kayıtlı: ${x.dairedekiler}.` : ' Dairede kayıtlı kimse yok.'} Onaylarsanız sakin olarak eklenir.` : 'Telefonu personel kartlarında yok. Onaylarken yeni kart açabilir veya var olan kartına bağlayabilirsiniz.'}</p></div>
+    <div className="flex gap-2">{x.hesap ? <Dugme tur="ana" disabled={!x.hesap_acik} onClick={() => setSifre(x)}>Onayla</Dugme> : x.rol === 'sakin' || x.eslesen ? <IsDugme tur="ana" is={() => cagir('basvuru_karar', { p_id: x.id, p_onay: true })} basari={`${x.ad} artık giriş yapabilir.`} sonra={bitti}>Onayla</IsDugme> : <Dugme tur="ana" onClick={() => setKart(x)}>Onayla</Dugme>}<Dugme onClick={() => setRed(x)}>Reddet</Dugme></div></li>)}</ul></Kart>
     {kart && <PersonelOnay b={kart} kapat={() => setKart(null)} sonra={bitti} />}
+    {sifre && <Onay baslik={`${sifre.hesap}: yeni şifreyi onayla`} dugme="Onayla" is={() => cagir('basvuru_karar', { p_id: sifre.id, p_onay: true })} kapat={() => setSifre(null)} sonra={bitti}>Başvuruyu gerçekten {sifre.hesap} yaptıysa onaylayın; emin değilseniz önce arayın. Eski şifresi geçersiz olur, başvuruda belirlediği şifreyle girer.</Onay>}
     {red && <Onay baslik="Başvuruyu reddet" dugme="Reddet" is={() => cagir('basvuru_karar', { p_id: red.id, p_onay: false })} kapat={() => setRed(null)} sonra={bitti}>{red.ad} adlı kişinin başvurusu ve yazdığı bilgiler silinecek.</Onay>}</div>
 }
-/** Telefonu hiçbir kartla eşleşmeyen personel: yeni kart veya hesabı olmayan var olan kart */
+/** Telefonu hiçbir kartla eşleşmeyen personel: yeni kart veya var olan kart. Kartın hesabı varsa yalnızca telefonu ve şifresi yenilenir. */
 function PersonelOnay({ b, kapat, sonra }: { b: Satir; kapat: () => void; sonra: () => void }) {
-  const v = useVeri(async () => { const [p, h] = await Promise.all([oku('personel', q => q.eq('gorev', b.rol).eq('aktif', true).order('sira')), oku('profiller')]); return p.filter(x => !h.some(y => y.personel_id === x.id)) })
+  const v = useVeri(async () => { const [p, h] = await Promise.all([oku('personel', q => q.eq('gorev', b.rol).eq('aktif', true).order('sira')), oku('profiller')]); return p.map(x => ({ ...x, hesap: h.some(y => y.personel_id === x.id) }) as Satir) })
   if (!v.veri) return v.hata ? <Uyari ton="kotu">{v.hata}</Uyari> : null
   const ilk = (s: string) => sade(s).split(' ')[0], ayni = v.veri.filter(x => ilk(x.ad) === ilk(b.ad))
-  return <FormPencere baslik={`${b.ad}: ${ROL[b.rol].toLocaleLowerCase('tr-TR')} hesabını onayla`} alt={`${b.telefon} numarası karta yazılır ve girişte kullanılır.`} dugme="Onayla" basari={`${b.ad} artık giriş yapabilir.`} ilk={{ kart: ayni.length === 1 ? ayni[0].id : 'yeni' }} alanlar={[{ ad: 'kart', etiket: 'Personel kartı', tur: 'secim', zorunlu: true, secenekler: [{ deger: 'yeni', etiket: 'Yeni kart aç' }, ...v.veri.map(x => ({ deger: x.id, etiket: `${x.ad} kartına bağla${x.telefon ? ` (kayıtlı telefon ${x.telefon})` : ''}` }))], ipucu: 'Kişi listede varsa kartını seçin; nöbetleri o kartta kalır.' }]} kaydet={d => cagir('basvuru_karar', { p_id: b.id, p_onay: true, p_personel: d.kart === 'yeni' ? null : d.kart })} kapat={kapat} sonra={sonra} />
+  return <FormPencere baslik={`${b.ad}: ${ROL[b.rol].toLocaleLowerCase('tr-TR')} hesabını onayla`} alt={`${b.telefon} numarası karta yazılır ve girişte kullanılır.`} dugme="Onayla" basari={`${b.ad} artık giriş yapabilir.`} ilk={{ kart: ayni.length === 1 ? ayni[0].id : 'yeni' }} alanlar={[{ ad: 'kart', etiket: 'Personel kartı', tur: 'secim', zorunlu: true, secenekler: [{ deger: 'yeni', etiket: 'Yeni kart aç' }, ...v.veri.map(x => ({ deger: x.id, etiket: `${x.ad} kartına bağla${x.hesap ? ', hesabının şifresi değişir' : ''}${x.telefon ? ` (kayıtlı telefon ${x.telefon})` : ''}` }))], ipucu: 'Kişi listede varsa kartını seçin; nöbetleri o kartta kalır.' }]} kaydet={d => cagir('basvuru_karar', { p_id: b.id, p_onay: true, p_personel: d.kart === 'yeni' ? null : d.kart })} kapat={kapat} sonra={sonra} />
 }

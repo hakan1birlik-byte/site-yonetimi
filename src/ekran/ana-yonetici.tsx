@@ -2,14 +2,15 @@ import { ChevronRight, CheckCircle2, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ayAdi, bugun, cokBlok, daireKisa, daireUzun, gunAdi, para, ROL, saat, sayi, tarih, yuzde, zaman, type Satir } from '../lib/bicim'
-import { cagir, oku, useVeri } from '../lib/veri'
+import { cagir, oku, useTazele, useVeri } from '../lib/veri'
 import { daireSirasi } from '../lib/ortak'
 import { Baslik, Bos, cx, Dugme, DURUM, Durumlu, Ilerleme, Kart, Olculer, Rozet, TON } from '../ui/temel'
 import { DaireKarti } from './daireler'
+import { Basvurular } from './degisiklikler'
 
 export function AnaYonetici() {
-  const v = useVeri(async () => { const [o, d] = await Promise.all([cagir('yonetici_ozet'), oku('daire_bakiye')]); return { o, d } })
-  return <><Baslik alt={`${tarih(bugun())} ${gunAdi(bugun(), 'long')}`} eylem={<Dugme simge={RefreshCw} onClick={v.yenile} bekliyor={v.yukleniyor}>Yenile</Dugme>}>Ana Ekran</Baslik><Durumlu v={v}>{({ o, d }) => <Icerik o={o} d={d} yenile={v.yenile} />}</Durumlu></>
+  const v = useVeri(async () => { const [o, d] = await Promise.all([cagir('yonetici_ozet'), oku('daire_bakiye')]); return { o, d } }); useTazele(v.yenile)
+  return <><Baslik alt={`${tarih(bugun())} ${gunAdi(bugun(), 'long')}`} eylem={<Dugme simge={RefreshCw} onClick={v.yenile} bekliyor={v.yukleniyor}>Yenile</Dugme>}>Ana Ekran</Baslik><Basvurular sonra={v.yenile} /><Durumlu v={v}>{({ o, d }) => <Icerik o={o} d={d} yenile={v.yenile} />}</Durumlu></>
 }
 function Icerik({ o, d, yenile }: { o: Satir; d: Satir[]; yenile: () => void }) {
   const t = o.tahsilat, oran = t.tahakkuk ? (t.tahsil / t.tahakkuk) * 100 : 0, son = o.isitma.son

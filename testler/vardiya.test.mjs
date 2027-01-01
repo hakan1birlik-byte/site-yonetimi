@@ -44,7 +44,7 @@ test('izinli kişiye vardiya engellenir; izin etkisi 52,5 saat gösterir ve çö
   assert.equal((await db.query('select 1 from vardiyalar')).rows.length, 0); await yaz(g[0], '2027-03-10', 'S'); assert.equal((await kural('2027-03-01', 'izinli'))[0].seviye, 'engelle')
 })
 test('mesai: sunucu saati, tek açık kayıt, devir notu zorunlu, personel saatini değiştiremez', async () => {
-  await temiz(); const uid = async (p, m) => { const id = (await db.query("insert into auth.users(email,sifre) values($1,'-') returning id", [m])).rows[0].id; await yon("select profil_kaydet($1,'x',$2,'guvenlik',$3,null)", [id, m, p]); return id }
+  await temiz(); const uid = async (p, m) => { const id = (await db.query("insert into auth.users(email,encrypted_password) values($1,'-') returning id", [m])).rows[0].id; await yon("select profil_kaydet($1,'x',$2,'guvenlik',$3,null)", [id, m, p]); return id }
   const u1 = await uid(g[0], 'g1@demo.test'), u2 = await uid(g[1], 'g2@demo.test'), k = (u, q, p) => olarak(db, u, tx => tx.query(q, p)).then(r => r.rows)
   await k(u1, 'select mesai_basla()'); await hata(k(u1, 'select mesai_basla()'), /Zaten/); await hata(k(u1, 'select mesai_bitir()'), /devir notu/)
   await hata(k(u1, "update mesai_kayitlari set giris=now()-interval '2 hours'"), /permission denied/); await hata(k(u1, "insert into mesai_kayitlari(personel_id,gun,giris) values($1,$2,now())", [g[0], gun()]), /permission denied/)

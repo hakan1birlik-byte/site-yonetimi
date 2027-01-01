@@ -67,6 +67,11 @@ export function useVeri<T>(getir: () => Promise<T>, bagli: unknown[] = []) {
   return { ...d, yenile }
 }
 
+/** Açık ekranı dakikada bir ve sekmeye dönünce tazeler */
+export function useTazele(yenile: () => unknown) {
+  useEffect(() => { const f = () => { if (document.visibilityState === 'visible') void yenile() }; const z = setInterval(f, 60000); document.addEventListener('visibilitychange', f); return () => { clearInterval(z); document.removeEventListener('visibilitychange', f) } }, [yenile])
+}
+
 /** Dosyayı özel alana yükler; yolu döndürür */
 export async function dosyaYukle(klasor: string, dosya: File, ben: { id: string; site_id: string }) {
   const uz = (dosya.name.split('.').pop() ?? 'bin').toLowerCase().replace(/[^a-z0-9]/g, '')

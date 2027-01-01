@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 export { olarak, assert }
 export async function bos(daire = 3) {
   const db = await kur()
-  const y = (await db.query("insert into auth.users(email,sifre) values('y@demo.test','-') returning id")).rows[0].id
+  const y = (await db.query("insert into auth.users(email,encrypted_password) values('y@demo.test','-') returning id")).rows[0].id
   await db.query("select app.ilk_yonetici('y@demo.test','Y','DEMO')")
   const yon = (q, p) => olarak(db, y, tx => tx.query(q, p)).then(r => r.rows)
   if (daire) await yon('select daire_yukle($1)', [JSON.stringify(Array.from({ length: daire }, (_, i) => ({ blok: 'A', kat: 1, kapi_no: String(i + 1), tip: '3+1', m2: 120, arsa_payi: 10 + i, malik: 'DEMO Kişi ' + (i + 1), baslangic: '2020-01-01' })))])

@@ -7,7 +7,7 @@ export const dogru = (s, k) => { const [t, h] = k.split(':'); return timingSafeE
 export const hesaplar = JSON.parse(readFileSync(new URL('./demo-hesaplar.json', import.meta.url), 'utf8'))
 export async function ornekVeri(db) {
   const kimlik = {}
-  for (const [rol, h] of Object.entries(hesaplar)) kimlik[rol] = (await db.query('insert into auth.users (email,sifre) values ($1,$2) returning id', [h.eposta, ozet(h.sifre)])).rows[0].id
+  for (const [rol, h] of Object.entries(hesaplar)) kimlik[rol] = (await db.query('insert into auth.users(email,encrypted_password) values ($1,$2) returning id', [h.eposta, ozet(h.sifre)])).rows[0].id
   await db.query('select app.ilk_yonetici($1,$2,$3)', [hesaplar.yonetici.eposta, 'DEMO Yönetici', 'DEMO Sitesi'])
   await db.exec(readFileSync(new URL('../supabase/ornek_veri.sql', import.meta.url), 'utf8'))
   const bir = async (q, p) => (await db.query(q, p)).rows[0].id

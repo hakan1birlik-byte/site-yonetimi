@@ -1,7 +1,8 @@
 -- Yalnızca yerel deneme: Supabase'in hazır getirdiği rol, şema ve tabloların küçük bir kopyası
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create schema storage;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text unique not null, sifre text not null, banned_until timestamptz, raw_app_meta_data jsonb default '{"acan":"yonetim"}', created_at timestamptz default now());
+create table auth.users (id uuid primary key default gen_random_uuid(), email text unique not null, encrypted_password text not null, banned_until timestamptz, raw_app_meta_data jsonb default '{"acan":"yonetim"}', created_at timestamptz default now());
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade);
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, factor_type text default 'totp', friendly_name text, status text default 'unverified', secret text, created_at timestamptz default now(), updated_at timestamptz default now());
 create function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;

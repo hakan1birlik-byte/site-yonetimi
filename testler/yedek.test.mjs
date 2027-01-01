@@ -16,7 +16,7 @@ test('yedek boş veritabanına geri yüklenir, kayıt ve toplamlar aynı kalır'
   const al = async (d, t) => (await d.query(`select to_jsonb(x) j from (select ${t === 'siteler' ? 'id,ad' : '*'} from ${t}) x`)).rows.map(r => r.j).sort((a, b) => String(a.id).localeCompare(String(b.id)))
   for (const t of tablolar) assert.deepEqual(await al(yeni, t), await al(db, t), t)
   // yepyeni proje: eski hesaplar gelmez, açılan ilk hesap yönetici olur ve verileri görür
-  const bosProje = await kur(); const u = (await bosProje.query("insert into auth.users(email,sifre) values('yeni@demo.test','-') returning id")).rows[0].id
+  const bosProje = await kur(); const u = (await bosProje.query("insert into auth.users(email,encrypted_password) values('yeni@demo.test','-') returning id")).rows[0].id
   await bosProje.exec(sqlUret(y, { yeni: true }))
   assert.equal((await olarak(bosProje, u, tx => tx.query('select count(*)::int n from daireler'))).rows[0].n, 81)
   assert.ok(y.tablolar.tahakkuklar.length > 81)

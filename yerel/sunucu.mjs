@@ -29,18 +29,18 @@ async function auth(yol, istek, q, g, y) {
   if (yol === 'token') {
     if (q.get('grant_type') === 'refresh_token') { const r = yenileme.get(g.refresh_token); if (!r || (await kullanici(r.id))?.banned) throw new Hata(400, 'Invalid Refresh Token'); yenileme.delete(g.refresh_token); return oturum(r.id, r.aal) }
     const u = (await db.query('select * from auth.users where lower(email)=lower($1)', [g.email])).rows[0]
-    if (!u || !dogru(g.password, u.sifre)) throw new Hata(400, 'Invalid login credentials')
+    if (!u || !dogru(g.password, u.encrypted_password)) throw new Hata(400, 'Invalid login credentials')
     if ((await kullanici(u.id)).banned) throw new Hata(400, 'User is banned'); return oturum(u.id)
   }
   if (yol.startsWith('admin/users')) {
     if (istek.headers.authorization !== 'Bearer ' + SERVIS) throw new Hata(401, 'not admin'); const id = yol.split('/')[2]
-    if (istek.method === 'POST') { try { return await kullanici((await db.query('insert into auth.users(email,sifre) values(lower($1),$2) returning id', [g.email, ozet(g.password)])).rows[0].id) } catch { throw new Hata(422, 'User already registered') } }
+    if (istek.method === 'POST') { try { return await kullanici((await db.query('insert into auth.users(email,encrypted_password) values(lower($1),$2) returning id', [g.email, ozet(g.password)])).rows[0].id) } catch { throw new Hata(422, 'User already registered') } }
     if (istek.method === 'DELETE') { await db.query('delete from auth.users where id=$1', [id]); return {} }
-    if (g.password) await db.query('update auth.users set sifre=$2 where id=$1', [id, ozet(g.password)])
+    if (g.password) await db.query('update auth.users set encrypted_password=$2 where id=$1', [id, ozet(g.password)])
     if (g.ban_duration) await db.query("update auth.users set banned_until=case when $2='none' then null else now()+interval '100 years' end where id=$1", [id, g.ban_duration]); return kullanici(id)
   }
   if (!y) throw new Hata(401, 'Oturum gerekli')
-  if (yol === 'user') { if (istek.method === 'PUT' && g.password) { await db.query('update auth.users set sifre=$2 where id=$1', [y.sub, ozet(g.password)]) } return kullanici(y.sub) }
+  if (yol === 'user') { if (istek.method === 'PUT' && g.password) { await db.query('update auth.users set encrypted_password=$2 where id=$1', [y.sub, ozet(g.password)]) } return kullanici(y.sub) }
   if (yol === 'logout') return {}
   if (yol === 'factors') { const s = [...randomBytes(32)].map(x => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[x % 32]).join(''); const id = (await db.query('insert into auth.mfa_factors(user_id,friendly_name,secret) values($1,$2,$3) returning id', [y.sub, g.friendly_name, s])).rows[0].id; return { id, type: 'totp', friendly_name: g.friendly_name, totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>', secret: s, uri: `otpauth://totp/Site:${y.email}?secret=${s}&issuer=Site` } } }
   const [, id, is] = yol.split('/')

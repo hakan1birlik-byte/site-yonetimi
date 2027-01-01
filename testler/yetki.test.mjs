@@ -35,7 +35,7 @@ test('oturumsuz istek ve kapatılan hesap hiçbir şey okuyamaz', async () => {
   assert.equal((await olarak(db, k.yonetici, tx => tx.query('select 1 from daireler'), { aal: 'aal2' })).rows.length, 81); await db.exec('delete from auth.mfa_factors')
 })
 test('ikinci sitenin yöneticisi ilk siteyi göremez', async () => {
-  const u = (await db.query("insert into auth.users(email,sifre) values('b@demo.test','-') returning id")).rows[0].id; await db.query("with s as (insert into siteler(ad) values('B') returning id) insert into profiller(id,site_id,ad,rol) select $1,id,'B','yonetici' from s", [u])
+  const u = (await db.query("insert into auth.users(email,encrypted_password) values('b@demo.test','-') returning id")).rows[0].id; await db.query("with s as (insert into siteler(ad) values('B') returning id) insert into profiller(id,site_id,ad,rol) select $1,id,'B','yonetici' from s", [u])
   const b = s => olarak(db, u, tx => tx.query(s)).then(r => r.rows); for (const t of ['daireler', 'tahakkuklar', 'personel', 'kisiler', 'islem_gecmisi where tablo=\'tahsilatlar\'']) assert.equal((await b(`select 1 from ${t}`)).length, 0, t)
   assert.equal((await b('select 1 from siteler')).length, 0 + 1); const t = (await db.query('select id from tahsilatlar limit 1')).rows[0].id; await hata(b(`select tahsilat_iptal('${t}','x')`), /bulunamadı/)
 })
@@ -64,7 +64,7 @@ test('işlevlerin tamamı arama yolunu sabitler ve anonim kullanıcıya kapalıd
   assert.deepEqual((await db.query("select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and relkind='r' and not relrowsecurity")).rows, [])
 })
 test('dışarıdan üyelik: yönetici varken kendi üye olan reddedilir, işlevin açtığı hesap kabul edilir', async () => {
-  await hata(db.query("insert into auth.users(email,sifre,raw_app_meta_data) values('disaridan@demo.test','-','{\"provider\":\"email\"}')"), /üyelik kapalı/)
-  await db.query("insert into auth.users(email,sifre,raw_app_meta_data) values('iceriden@demo.test','-','{\"acan\":\"yonetim\"}')")
+  await hata(db.query("insert into auth.users(email,encrypted_password,raw_app_meta_data) values('disaridan@demo.test','-','{\"provider\":\"email\"}')"), /üyelik kapalı/)
+  await db.query("insert into auth.users(email,encrypted_password,raw_app_meta_data) values('iceriden@demo.test','-','{\"acan\":\"yonetim\"}')")
   assert.equal((await db.query("select count(*)::int n from auth.users where email in ('disaridan@demo.test','iceriden@demo.test')")).rows[0].n, 1)
 })
