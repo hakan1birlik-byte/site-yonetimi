@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { daireKisa, tarih, zaman, type Satir } from '../lib/bicim'
 import { Belge, useEkip, useRehber } from '../lib/ortak'
 import { useOturum } from '../lib/oturum'
-import { degistir, ekle, oku, useVeri } from '../lib/veri'
+import { cagir, degistir, ekle, oku, useVeri } from '../lib/veri'
 import { FormPencere, type FAlan } from '../ui/form'
 import { Tablo } from '../ui/tablo'
 import { Baslik, Dugme, Durumlu, IsDugme, Kart, Rozet, Sekmeler } from '../ui/temel'
@@ -37,6 +37,7 @@ function Devriye() {
     {p?.t === 'sorun' && <FormPencere baslik={`${p.x.ad}: sorun bildir`} alanlar={[{ ad: 'aciklama', etiket: 'Sorun nedir?', tur: 'uzun', zorunlu: true }, { ad: 'foto_yol', etiket: 'Fotoğraf', tur: 'dosya', klasor: 'devriye' }]} kaydet={x => ekle('devriyeler', { ...x, nokta_id: p.x.id, sorun: true })} kapat={() => setP(null)} sonra={v.yenile} />}{p?.t === 'nokta' && <FormPencere baslik={p.x ? 'Noktayı düzenle' : 'Kontrol noktası ekle'} ilk={p.x ?? { sira: n.length + 1, aktif: true }} alanlar={[{ ad: 'ad', etiket: 'Nokta adı', zorunlu: true }, { ad: 'sira', etiket: 'Sıra', tur: 'sayi', zorunlu: true }, { ad: 'aktif', etiket: 'Kullanımda', tur: 'onay' }]} kaydet={x => (p.x ? degistir('devriye_noktalari', p.x.id, x) : ekle('devriye_noktalari', x))} kapat={() => setP(null)} sonra={v.yenile} />}</div>}</Durumlu>
 }
 function Devir() {
-  const e = useEkip(); const v = useVeri(() => oku('devir_notlari', q => q.order('created_at', { ascending: false }), 300))
-  return <Kart dolgu={false} baslik="Devir notları"><Durumlu v={v}>{d => <Tablo satirlar={d} bos="Henüz devir notu yok." kolonlar={[{ baslik: 'Yazan', deger: x => e.ad.get(x.personel_id) }, { baslik: 'Zaman', deger: x => x.created_at, tur: 'zaman' }, { baslik: 'Not', deger: x => x.metin }, { baslik: 'Okuyan', deger: x => (x.onaylayan_id ? `${e.ad.get(x.onaylayan_id)}, ${zaman(x.onay_zamani)}` : 'Henüz okunmadı') }, { baslik: 'Onaylamama gerekçesi', deger: x => x.gerekce }]} />}</Durumlu></Kart>
+  const { ben } = useOturum(), [f, setF] = useState(false); const e = useEkip(); const v = useVeri(() => oku('devir_notlari', q => q.order('created_at', { ascending: false }), 300))
+  return <Kart dolgu={false} baslik="Devir notları" alt="Sonraki görevlinin bilmesi gerekenler" eylem={<Dugme tur="ana" simge={Plus} onClick={() => setF(true)}>Not yaz</Dugme>}><Durumlu v={v}>{d => <Tablo satirlar={d} bos="Henüz devir notu yok." kolonlar={[{ baslik: 'Yazan', deger: x => x.yazan ?? e.ad.get(x.personel_id) }, { baslik: 'Zaman', deger: x => x.created_at, tur: 'zaman' }, { baslik: 'Not', deger: x => x.metin }, { baslik: 'Okuyan', deger: x => (x.onaylayan_id ? `${e.ad.get(x.onaylayan_id)}, ${zaman(x.onay_zamani)}` : 'Henüz okunmadı') }, ...(d.some(x => x.gerekce) ? [{ baslik: 'Onaylamama gerekçesi', deger: (x: Satir) => x.gerekce }] : [])]} islem={x => ben.rol !== 'yonetici' && !x.onay_zamani && x.personel_id !== ben.personel_id && <IsDugme boy="kucuk" tur="ana" is={() => cagir('devir_okudum', { p_id: x.id })} basari="Okudunuz olarak işaretlendi." sonra={v.yenile}>Okudum</IsDugme>} />}</Durumlu>
+    {f && <FormPencere baslik="Devir notu yaz" alt="Kaydedilen not sonradan değiştirilemez" anahtar="devir-notu" basari="Not kaydedildi." alanlar={[{ ad: 'metin', etiket: 'Not', tur: 'uzun', zorunlu: true, ipucu: 'Olan biteni ve bekleyen işleri yazın.' }]} kaydet={x => cagir('devir_yaz', { p_metin: x.metin })} kapat={() => setF(false)} sonra={v.yenile} />}</Kart>
 }
