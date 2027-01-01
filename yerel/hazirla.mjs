@@ -14,7 +14,8 @@ export async function ornekVeri(db) {
   const bag = {
     guvenlik: [await bir("select id from personel where ad='DEMO Güvenlik 1'"), null], danisma: [await bir("select id from personel where gorev='danisma' order by sira"), null], kapici: [await bir("select id from personel where gorev='kapici'"), null],
     sakin: [null, await bir("select k.kisi_id id from daire_kisileri k join daireler d on d.id=k.daire_id join bloklar b on b.id=d.blok_id where b.ad='A' and d.kapi_no='11' and k.iliski='malik'")],
+    kiraci: [null, await bir("select kisi_id id from daire_kisileri where iliski='kiraci' and bitis is null order by created_at, id limit 1")],
   }
-  for (const [rol, [p, k]] of Object.entries(bag)) await olarak(db, kimlik.yonetici, tx => tx.query('select profil_kaydet($1,$2,$3,$4,$5,$6)', [kimlik[rol], `DEMO ${{ guvenlik: 'Güvenlik 1', danisma: 'Danışma 1', kapici: 'Kapıcı', sakin: 'Sakin A-11' }[rol]}`, hesaplar[rol].eposta, rol, p, k]))
+  for (const [rol, [p, k]] of Object.entries(bag)) await olarak(db, kimlik.yonetici, tx => tx.query('select profil_kaydet($1,$2,$3,$4,$5,$6)', [kimlik[rol], `DEMO ${{ guvenlik: 'Güvenlik 1', danisma: 'Danışma 1', kapici: 'Kapıcı', sakin: 'Sakin A-11', kiraci: 'Kiracı' }[rol]}`, hesaplar[rol].eposta, rol === 'kiraci' ? 'sakin' : rol, p, k]))
   return kimlik
 }

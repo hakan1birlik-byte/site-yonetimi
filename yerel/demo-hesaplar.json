@@ -3,5 +3,6 @@
   "guvenlik": { "eposta": "guvenlik@demo.test", "sifre": "demo-guvenlik-81" },
   "danisma": { "eposta": "danisma@demo.test", "sifre": "demo-danisma-81" },
   "kapici": { "eposta": "kapici@demo.test", "sifre": "demo-kapici-81" },
-  "sakin": { "eposta": "sakin@demo.test", "sifre": "demo-sakin-81" }
+  "sakin": { "eposta": "sakin@demo.test", "sifre": "demo-sakin-81" },
+  "kiraci": { "eposta": "kiraci@demo.test", "sifre": "demo-kiraci-81" }
 }

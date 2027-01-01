@@ -52,7 +52,7 @@ export const DURUM: Record<string, [string, Ton, LucideIcon]> = {
   calisiyor: ['Çalışıyor', 'iyi', CheckCircle2], kapali: ['Kapalı', 'notr', Circle], ariza: ['Arızalı', 'kotu', AlertTriangle],
   dusuk: ['Düşük', 'notr', Circle], normal: ['Normal', 'ana', Circle], acil: ['Acil', 'kotu', AlertTriangle],
   bekleniyor: ['Bekleniyor', 'uyari', Clock], iceride: ['İçeride', 'ana', Circle], cikti: ['Çıktı', 'notr', CheckCircle2], teslim_edildi: ['Teslim edildi', 'iyi', CheckCircle2], eslesti: ['Eşleşti', 'iyi', CheckCircle2], yoksayildi: ['Yok sayıldı', 'notr', Ban],
-  planli: ['Planlı', 'notr', Clock], gecikiyor: ['Gecikiyor', 'kotu', AlertTriangle], gelmedi: ['Gelmedi', 'kotu', XCircle], gorevde: ['Görevde', 'ana', Circle], gec_geldi: ['Geç geldi', 'uyari', Clock], erken_cikti: ['Erken çıktı', 'uyari', Clock], gec_ve_erken: ['Geç geldi, erken çıktı', 'uyari', Clock], cikis_unutuldu: ['Çıkış unutuldu', 'kotu', AlertTriangle],
+  planli: ['Planlı', 'notr', Clock], gecikiyor: ['Gecikiyor', 'kotu', AlertTriangle], gelmedi: ['Gelmedi', 'kotu', XCircle], kayit_yok: ['Giriş kaydı yok', 'notr', CircleDashed], gorevde: ['Görevde', 'ana', Circle], gec_geldi: ['Geç geldi', 'uyari', Clock], erken_cikti: ['Erken çıktı', 'uyari', Clock], gec_ve_erken: ['Geç geldi, erken çıktı', 'uyari', Clock], cikis_unutuldu: ['Çıkış unutuldu', 'kotu', AlertTriangle],
   engelle: ['Düzeltilmeli', 'kotu', XCircle], uyar: ['Uyarı', 'uyari', AlertTriangle],
 }
 export function Rozet({ d, children, ton }: { d?: string; children?: ReactNode; ton?: Ton }) {

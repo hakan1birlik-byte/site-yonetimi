@@ -5,6 +5,7 @@ import { cagir, db, oku, useVeri } from '../lib/veri'
 import { MetinBaglantilari } from './giris'
 import { GONDERILDI, Taleplerim } from './degisiklikler'
 import { tema, temaUygula, type Tema } from '../lib/tema'
+import { BildirimAyari } from '../ui/bildirim-izni'
 import { FormPencere, Onay } from '../ui/form'
 import { Baslik, Bilgiler, cx, Dugme, Durumlu, Kart, Pencere, IsDugme, Rozet } from '../ui/temel'
 
@@ -12,6 +13,7 @@ export function Hesabim() {
   const { ben } = useOturum(); const [t, setT] = useState<Tema>(tema()), [s, setS] = useState(false)
   return <><Baslik>Hesabım</Baslik><div className="max-w-2xl space-y-5"><Kart><Bilgiler liste={[['Ad', ben.ad], ['Görev', ROL[ben.rol]], ['Cep telefonu', ben.telefon ?? 'Kayıtlı değil'], ['E-posta', ben.eposta ?? 'Kayıtlı değil'], ['Site', ben.site_ad]]} /><Dugme className="mt-4" onClick={() => setS(true)}>Şifremi değiştir</Dugme></Kart>
     {ben.rol === 'sakin' && <Telefonum />}
+    <BildirimAyari />
     <Kart baslik="Görünüm"><div role="group" aria-label="Görünüm" className="flex flex-wrap gap-2">{([['sistem', 'Cihaza göre'], ['acik', 'Açık'], ['koyu', 'Koyu']] as [Tema, string][]).map(([a, b]) => <button key={a} type="button" aria-pressed={t === a} onClick={() => { temaUygula(a); setT(a) }} className={cx('min-h-11 rounded-kontrol border px-4 font-semibold', t === a ? 'border-ana bg-anaacik text-anametin' : 'border-cizgikoyu/60')}>{b}</button>)}</div></Kart>
     {ben.rol === 'yonetici' && <IkiAdim />}<Kart baslik="Yasal metinler"><MetinBaglantilari rol={ben.rol} /></Kart></div>
     {s && <FormPencere baslik="Şifremi değiştir" basari="Şifreniz değişti." alanlar={[{ ad: 'eski', etiket: 'Şimdiki şifre', tur: 'sifre', zorunlu: true }, { ad: 'a', etiket: 'Yeni şifre', tur: 'sifre', zorunlu: true, ipucu: `En az ${ben.rol === 'yonetici' ? 10 : 6} karakter.` }, { ad: 'b', etiket: 'Yeni şifre tekrar', tur: 'sifre', zorunlu: true }]} kaydet={async d => { const enAz = ben.rol === 'yonetici' ? 10 : 6; if (d.a.length < enAz) throw new Error(`Yeni şifre en az ${enAz} karakter olmalı.`); if (/^(.)\1+$/.test(d.a) || ['123456', '654321'].includes(d.a)) throw new Error('Bu şifre çok kolay tahmin edilir.'); if (d.a !== d.b) throw new Error('Yeni şifreler aynı değil.'); const { data: u } = await db.auth.getUser(); const g = await db.auth.signInWithPassword({ email: u.user?.email ?? '', password: d.eski }); if (g.error) throw new Error('Şimdiki şifre hatalı.'); const r = await db.auth.updateUser({ password: d.a }); if (r.error) throw new Error(/different/i.test(r.error.message) ? 'Yeni şifre eskisinden farklı olmalı.' : /aal2|mfa/i.test(r.error.message) ? 'İki adımlı giriş açık. Çıkıp kodla yeniden girin, sonra şifreyi değiştirin.' : r.error.message) }} kapat={() => setS(false)} />}</>

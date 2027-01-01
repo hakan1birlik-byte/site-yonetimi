@@ -26,7 +26,7 @@ Adımları sırayla yapın. Ücretsiz planlar başlangıç için yeterlidir. Hi�
 ## 2. Tabloları kurun
 
 1. Supabase'de **SQL Editor** ekranını açın.
-2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…1900_hesabi_olan_basvuru.sql` ile bitirin.
+2. `supabase/migrations` klasöründeki dosyaları **adlarındaki sırayla** açın: `…0100_temel.sql` ile başlayın, `…2100_zamanlama_push.sql` ile bitirin.
 3. Her dosyanın tamamını kopyalayıp yapıştırın ve **Run** deyin. "Success" görmeden sonrakine geçmeyin. Hata çıkarsa durun ve hata metnini bana gönderin.
 
 ## 3. Yönetici hesabını açın
@@ -47,6 +47,7 @@ Bu işlev, uygulama içinden sakin ve personel hesabı açmanızı sağlar.
 2. Adını tam olarak `kullanici-yonet` yapın.
 3. `supabase/functions/kullanici-yonet/index.ts` dosyasının tamamını yapıştırıp **Deploy** deyin.
 4. İşlevin ayarlarında **Verify JWT** seçeneğini kapatın. Yetkiyi işlev kendisi denetler.
+5. Aynı adımlarla `bildirim-gonder` adında ikinci bir işlev açın. `supabase/functions/bildirim-gonder` klasöründeki `index.ts` ve `sifre.ts` dosyalarını ekleyin, **Verify JWT** kapalı olsun. Telefon bildirimlerini bu işlev gönderir; anahtarını ilk kullanımda kendisi üretir.
 
 ## 5. Kodu GitHub'a koyun, bağlantı bilgilerini girin
 

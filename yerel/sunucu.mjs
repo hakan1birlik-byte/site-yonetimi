@@ -94,15 +94,16 @@ async function depo(yol, istek, q, ham, y) {
   if (yol.startsWith('object/sign/belgeler') && istek.method === 'GET') { const t = coz(q.get('token')); if (!t) throw new Hata(400, 'Süresi dolmuş'); const o = (await db.query('select * from storage.objects where name=$1', [t.url])).rows[0]; return { ham: Buffer.from(o.icerik), tur: o.tur } }
   const ad = decodeURIComponent(yol.replace(/^object\/(sign\/)?belgeler\/?/, ''))
   if (yol.startsWith('object/sign/')) { const r = (await olarak(db, y?.sub, t => t.query("select name from storage.objects where name=$1", [ad]), { aal: y?.aal })).rows; if (!r.length) throw new Hata(400, 'Object not found'); return { signedURL: `/object/sign/belgeler/${ad}?token=${jeton({ url: ad, exp: Date.now() / 1000 + 60 })}` } }
+  if (istek.method === 'DELETE') { const r = (await olarak(db, y?.sub, t => t.query('delete from storage.objects where name = any($1) returning name', [JSON.parse(ham).prefixes]), { aal: y?.aal })).rows; return r }
   let icerik = ham, tur = istek.headers['content-type']; if (tur?.startsWith('multipart/')) { const f = [...(await new Response(ham, { headers: { 'content-type': tur } }).formData()).values()].find(v => v instanceof Blob); icerik = Buffer.from(await f.arrayBuffer()); tur = f.type }
   if (!['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'].includes(tur) || icerik.length > 10485760) throw new Hata(415, 'mime type not supported')
   await olarak(db, y?.sub, t => t.query("insert into storage.objects(bucket_id,name,tur,icerik) values('belgeler',$1,$2,$3)", [ad, tur, icerik]), { aal: y?.aal }); return { Key: 'belgeler/' + ad, path: ad }
 }
 // Gerçek Edge Function dosyası, küçük bir Deno taklidiyle aynen çalıştırılır
-let islev; globalThis.Deno = { serve: f => { islev = f }, env: { get: k => ({ SUPABASE_URL: URL_, SUPABASE_ANON_KEY: ANON, SUPABASE_SERVICE_ROLE_KEY: SERVIS })[k] } }
+const islev = {}; let sira = 'kullanici-yonet'; globalThis.Deno = { serve: f => { islev[sira] = f }, env: { get: k => ({ SUPABASE_URL: URL_, SUPABASE_ANON_KEY: ANON, SUPABASE_SERVICE_ROLE_KEY: SERVIS })[k] } }
 const { registerHooks } = await import('node:module') // Supabase'deki "npm:" yazımını yerelde de anla
 registerHooks({ resolve: (ad, bag, sonraki) => sonraki(ad.replace(/^npm:(@?[^@]+)@.*$/, '$1'), bag) })
-await import('../supabase/functions/kullanici-yonet/index.ts')
+await import('../supabase/functions/kullanici-yonet/index.ts'); sira = 'bildirim-gonder'; await import('../supabase/functions/bildirim-gonder/index.ts')
 
 createServer(async (istek, res) => {
   const u = new URL(istek.url, URL_); res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', istek.headers['access-control-request-headers'] ?? '*'); res.setHeader('Access-Control-Allow-Methods', '*'); res.setHeader('Access-Control-Expose-Headers', '*')
@@ -111,7 +112,7 @@ createServer(async (istek, res) => {
   const cevap = (k, v) => { res.statusCode = k; res.setHeader('Content-Type', 'application/json'); res.end(v === undefined ? '' : JSON.stringify(v)) }
   try {
     const y = coz(istek.headers.authorization?.replace('Bearer ', '')), [, k, , ...r] = u.pathname.split('/'), yol = r.join('/'), g = /json/.test(istek.headers['content-type'] ?? '') && ham.length ? JSON.parse(ham) : null
-    if (k === 'functions') { const c = await islev(new Request(u, { method: istek.method, headers: istek.headers, body: ham })); res.statusCode = c.status; res.setHeader('Content-Type', 'application/json'); return res.end(await c.text()) }
+    if (k === 'functions') { const c = await islev[u.pathname.split('/').pop()](new Request(u, { method: istek.method, headers: istek.headers, body: ham })); res.statusCode = c.status; res.setHeader('Content-Type', 'application/json'); return res.end(await c.text()) }
     if (k === 'auth') return cevap(200, await auth(yol, istek, u.searchParams, g, y))
     if (k === 'storage') { const s = await depo(yol, istek, u.searchParams, ham, y); if (s.ham) { res.setHeader('Content-Type', s.tur); return res.end(s.ham) } return cevap(200, s) }
     if (k === 'rest') { const v = await rest(yol, istek, u.searchParams, g, y, res); return cevap(200, v) }

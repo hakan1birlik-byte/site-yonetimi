@@ -9,3 +9,15 @@ self.addEventListener('fetch', e => {
   if (!u.pathname.includes('/assets/')) return
   e.respondWith(caches.match(e.request).then(r => r ?? fetch(e.request).then(y => { if (y.ok) { const k = y.clone(); caches.open(AD).then(c => c.put(e.request, k)) } return y })))
 })
+// Telefon bildirimi
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json() } catch { /* boş bildirim */ }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.b || 'Yeni bildirim', { body: d.m || '', icon: 'simge-192.png', badge: 'simge-192.png', tag: d.i, lang: 'tr', data: { y: d.y || '/' } }),
+    self.clients.matchAll({ type: 'window' }).then(l => l.forEach(c => c.postMessage('bildirim'))),
+  ]))
+})
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const yol = String(e.notification.data?.y ?? '/'), hedef = self.registration.scope + '#' + (yol.startsWith('/') ? yol : '/')
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async l => { const c = l[0]; if (!c) return self.clients.openWindow(hedef); await c.focus(); c.postMessage({ git: hedef.split('#')[1] }) }))
+})
