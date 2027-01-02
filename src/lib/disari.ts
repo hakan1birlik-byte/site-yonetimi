@@ -19,9 +19,12 @@ export function excelVerisi(kolonlar: Kolon<any>[], satirlar: any[]) {
   return [kol.map(k => ({ value: k.baslik, fontWeight: 'bold' as const, backgroundColor: '#E0ECEB' })), ...satirlar.map(s => kol.map(k => hucre(k, k.deger(s)))),
     ...(top.some(t => t !== null) && satirlar.length ? [kol.map((k, i) => (top[i] !== null ? { ...hucre(k, top[i]), fontWeight: 'bold' as const } : i === 0 ? { value: 'Toplam', type: String, fontWeight: 'bold' as const } : null))] : [])]
 }
-export async function excelIndir(baslik: string, kolonlar: Kolon<any>[], satirlar: any[]) {
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+export const dosyaIndir = (f: File) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) }
+export const excelIndir = async (baslik: string, kolonlar: Kolon<any>[], satirlar: any[]) => dosyaIndir(await excelDosya(baslik, kolonlar, satirlar))
+export async function excelDosya(baslik: string, kolonlar: Kolon<any>[], satirlar: any[]) {
   const { default: yaz } = await import('write-excel-file/browser')
-  await yaz(excelVerisi(kolonlar, satirlar) as any, { sheet: baslik.slice(0, 31).replace(/[\\/?*[\]:]/g, ' '), columns: kolonlar.filter(k => !k.excelYok).map(k => ({ width: k.genislik ?? Math.max(14, k.baslik.length + 4) })), stickyRowsCount: 1 } as any).toFile(dosyaAdi(baslik) + '.xlsx')
+  const b = await yaz(excelVerisi(kolonlar, satirlar) as any, { sheet: baslik.slice(0, 31).replace(/[\\/?*[\]:]/g, ' '), columns: kolonlar.filter(k => !k.excelYok).map(k => ({ width: k.genislik ?? Math.max(14, k.baslik.length + 4) })), stickyRowsCount: 1 } as any).toBlob(); return new File([b], dosyaAdi(baslik) + '.xlsx', { type: XLSX })
 }
 /** İlk sayfayı başlık → değer nesnelerine çevirir. CSV de okur. */
 export async function tabloOku(f: File): Promise<{ basliklar: string[]; satirlar: Satir[] }> {
@@ -41,15 +44,17 @@ export async function tabloOku(f: File): Promise<{ basliklar: string[]; satirlar
 function csvAyir(t: string, a: string) { const s: string[][] = [[]]; let h = '', tirnak = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (tirnak) { if (c === '"') { if (t[i + 1] === '"') { h += '"'; i++ } else tirnak = false } else h += c } else if (c === '"') tirnak = true; else if (c === a) { s.at(-1)!.push(h); h = '' } else if (c === '\n') { s.at(-1)!.push(h.replace(/\r$/, '')); h = ''; s.push([]) } else h += c } s.at(-1)!.push(h); return s }
 export const hucreTarih = (v: any): string | null => { if (v instanceof Date) return v.toISOString().slice(0, 10); const m = String(v ?? '').match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/) ; if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; const i = String(v ?? '').match(/^\d{4}-\d{2}-\d{2}/); return i ? i[0] : null }
 
-async function pdf(tanim: any, ad: string) {
+async function pdf(tanim: any, ad: string) { dosyaIndir(await pdfUret(tanim, ad)) }
+async function pdfUret(tanim: any, ad: string) {
   const [{ default: p }, { default: v }] = await Promise.all([import('pdfmake/build/pdfmake' as string) as any, import('pdfmake/build/vfs_fonts' as string) as any]).catch(() => { throw new Error('PDF hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin.') })
-  p.addVirtualFileSystem(v); await p.createPdf({ defaultStyle: { font: 'Roboto', fontSize: 9 }, pageMargins: [36, 36, 36, 42], footer: (n: number, t: number) => ({ text: `${tarih(bugun())}   ${n}/${t}`, alignment: 'right', margin: [0, 12, 36, 0], fontSize: 8, color: '#666' }), ...tanim }).download(ad + '.pdf')
+  p.addVirtualFileSystem(v); const b: Blob = await p.createPdf({ defaultStyle: { font: 'Roboto', fontSize: 9 }, pageMargins: [36, 36, 36, 42], footer: (n: number, t: number) => ({ text: `${tarih(bugun())}   ${n}/${t}`, alignment: 'right', margin: [0, 12, 36, 0], fontSize: 8, color: '#666' }), ...tanim }).getBlob(); return new File([b], ad + '.pdf', { type: 'application/pdf' })
 }
 const cizgi = { hLineWidth: () => 0.5, vLineWidth: () => 0, hLineColor: () => '#cccccc', fillColor: (i: number) => (i === 0 ? '#e0eceb' : null), paddingTop: () => 4, paddingBottom: () => 4 }
-export function pdfIndir(baslik: string, site: string, kolonlar: Kolon<any>[], satirlar: any[]) {
+export const pdfIndir = async (baslik: string, site: string, kolonlar: Kolon<any>[], satirlar: any[]) => dosyaIndir(await pdfDosya(baslik, site, kolonlar, satirlar))
+export function pdfDosya(baslik: string, site: string, kolonlar: Kolon<any>[], satirlar: any[]) {
   const kol = kolonlar.filter(k => !k.excelYok), top = toplamlar(kol, satirlar), sag = (k: Kolon) => (k.tur === 'para' || k.tur === 'sayi' ? 'right' : 'left')
-  return pdf({ pageOrientation: kol.length > 6 ? 'landscape' : 'portrait', content: [{ text: site, color: '#666' }, { text: baslik, fontSize: 15, bold: true, margin: [0, 2, 0, 10] },
-    { layout: cizgi, table: { headerRows: 1, widths: kol.map((k, i) => (i === 0 || !k.tur ? '*' : 'auto')), body: [kol.map(k => ({ text: k.baslik, bold: true, alignment: sag(k) })), ...satirlar.map(s => kol.map(k => ({ text: goster(k, s), alignment: sag(k) }))), ...(top.some(t => t !== null) ? [kol.map((k, i) => ({ text: top[i] !== null ? (k.tur === 'para' ? para(top[i]) : sayi(top[i])) : i === 0 ? 'Toplam' : '', bold: true, alignment: sag(k) }))] : [])] } }] }, dosyaAdi(baslik))
+  return pdfUret({ pageOrientation: kol.length > 6 ? 'landscape' : 'portrait', content: [{ text: site, color: '#666' }, { text: baslik, fontSize: 15, bold: true, margin: [0, 2, 0, 10] },
+    { layout: cizgi, table: { headerRows: 1, widths: kol.map((k, i) => (i === 0 || !k.tur ? '*' : 'auto')), body: [kol.map(k => ({ text: k.baslik, bold: true, alignment: sag(k) })), ...satirlar.map(s => kol.map(k => ({ text: goster(k, s), alignment: sag(k), noWrap: !!k.tur }))), ...(top.some(t => t !== null) ? [kol.map((k, i) => ({ text: top[i] !== null ? (k.tur === 'para' ? para(top[i]) : sayi(top[i])) : i === 0 ? 'Toplam' : '', bold: true, alignment: sag(k), noWrap: true }))] : [])] } }] }, dosyaAdi(baslik))
 }
 export function makbuzPdf(m: { site: string; no: number; tarih: string; daire: string; kisi: string; tutar: number; yontem: string; aciklama?: string | null; iptal?: boolean; kalemler: { ad: string; tutar: number }[] }) {
   return pdf({ pageSize: 'A5', pageOrientation: 'landscape', footer: undefined, ...(m.iptal && { watermark: { text: 'İPTAL', color: '#a62f25', opacity: 0.25 } }), content: [

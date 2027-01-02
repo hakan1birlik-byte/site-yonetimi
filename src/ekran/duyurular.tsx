@@ -1,12 +1,23 @@
-import { Plus } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { bugun, cokBlok, ROL, secenek, tarih, yuzde, zaman, type Satir } from '../lib/bicim'
 import { useOturum } from '../lib/oturum'
-import { cagir, degistir, ekle, oku, sil, useVeri } from '../lib/veri'
+import { cagir, degistir, ekle, oku, sil, useTazele, useVeri } from '../lib/veri'
 import { FormPencere, Onay, type FAlan } from '../ui/form'
 import { Baslik, Bos, Dugme, Durumlu, Ilerleme, IsDugme, Kart, Rozet, Sekmeler, Uyari } from '../ui/temel'
 
-export function Duyurular() { return <><Baslik>Duyurular</Baslik><Sekmeler liste={[{ id: 'duyuru', ad: 'Duyurular', icerik: () => <Liste /> }, { id: 'anket', ad: 'Anketler', icerik: () => <Anketler /> }]} /></> }
+/** Ana ekranların sabit yeri: yönetimin yayınladığı duyuru ve anketler. Yeni olanlar üstte ve rozetli, boşken de yerinde durur. */
+export function DuyuruPanosu() {
+  const { ben } = useOturum(), sakin = ben.rol === 'sakin', y = ben.rol === 'yonetici'
+  const v = useVeri(async () => { const g = bugun(), [d, o, a, oy] = await Promise.all([oku('duyurular', q => q.order('created_at', { ascending: false }), 30), oku('duyuru_okumalari', q => q.eq('kullanici_id', ben.id)), oku('anketler', q => q.eq('aktif', true).order('created_at', { ascending: false }), 30), oku('anket_oylari', q => q.eq('kullanici_id', ben.id))]); const ok = new Set(o.map(x => x.duyuru_id)), ov = new Set(oy.map(x => x.anket_id)), acik = (x: Satir) => !x.bitis || x.bitis >= g
+    return [...d.filter(acik).map(x => ({ id: x.id, t: x.created_at, tur: 'Duyuru', yeni: !y && !ok.has(x.id), ad: x.baslik, alt: x.metin, onemli: x.onemli, yol: '/duyurular' })), ...a.filter(acik).map(x => ({ id: x.id, t: x.created_at, tur: 'Anket', yeni: sakin && !ov.has(x.id), ad: x.soru, alt: x.bitis ? `Son gün ${tarih(x.bitis)}`  : sakin ? 'Oy verebilirsiniz' : 'Daire sakinleri oy veriyor', onemli: false, yol: '/duyurular?sekme=anket' }))].sort((p, q) => Number(q.yeni) - Number(p.yeni) || q.t.localeCompare(p.t)) })
+  useTazele(v.yenile); const l = v.veri ?? [], yeni = l.filter(x => x.yeni).length
+  return <section aria-label="Duyurular ve anketler" className={'overflow-hidden rounded-kart border bg-yuzey ' + (yeni ? 'border-ana' : '')}><header className="flex items-center justify-between gap-3 px-4 pt-3 sm:px-5"><h2 className="text-lg font-semibold">Duyurular ve anketler</h2><Link to="/duyurular" className="inline-flex min-h-11 items-center font-medium text-anametin underline underline-offset-4">{y ? 'Yayınla' : 'Tümü'}</Link></header>
+    {v.hata && !v.veri ? <p className="px-4 pb-4 text-kotu sm:px-5">{v.hata}</p> : !l.length ? <p className="px-4 pb-4 text-soluk sm:px-5">{v.veri ? 'Yeni duyuru veya anket yok.' : 'Yükleniyor…'}</p>
+      : <ul className="mt-1 divide-y border-t">{l.slice(0, 3).map(x => <li key={x.id}><Link to={x.yol} className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-yuzey2 sm:px-5"><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><Rozet ton={x.yeni ? 'ana' : 'notr'}>{x.yeni ? `Yeni ${x.tur.toLocaleLowerCase('tr-TR')}` : x.tur}</Rozet>{x.onemli && <Rozet d="acil">Önemli</Rozet>}<span className="text-sm text-soluk">{tarih(x.t)}</span></span><span className={'mt-1 block [overflow-wrap:anywhere] ' + (x.yeni ? 'font-bold' : 'font-medium')}>{x.ad}</span><span className="line-clamp-2 text-sm text-soluk">{x.alt}</span></span><ChevronRight className="size-5 shrink-0 text-soluk" aria-hidden /></Link></li>)}{yeni > 3 && <li><Link to="/duyurular" className="flex min-h-11 items-center px-4 font-medium text-anametin hover:bg-yuzey2 sm:px-5">{yeni - 3} yeni yayın daha</Link></li>}</ul>}</section>
+}
+export function Duyurular() { return <><Baslik alt="Yönetimin yayınları. Yönetici, görevliler ve daire sakinleri aynı ekranı kullanır.">Ortak Duyuru Ekranı</Baslik><Sekmeler liste={[{ id: 'duyuru', ad: 'Duyurular', icerik: () => <Liste /> }, { id: 'anket', ad: 'Anketler', icerik: () => <Anketler /> }]} /></> }
 function Liste() {
   const { ben } = useOturum(), y = ben.rol === 'yonetici'; const [p, setP] = useState<Satir | null>(null)
   const v = useVeri(async () => { const [d, o, b, s] = await Promise.all([oku('duyurular', q => q.order('created_at', { ascending: false })), oku('duyuru_okumalari', q => q.eq('kullanici_id', ben.id)), oku('bloklar', q => q.order('sira')), y ? cagir<Satir[]>('duyuru_okundu_sayilari') : Promise.resolve([] as Satir[])]); return { d: y ? d : d.filter(x => !x.bitis || x.bitis >= bugun()), o: new Set(o.map(x => x.duyuru_id)), b, s: new Map(s.map(x => [x.duyuru_id, x])) } })
