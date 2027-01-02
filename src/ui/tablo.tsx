@@ -27,7 +27,7 @@ export function Tablo<T extends Satir>({ satirlar, kolonlar: tumKolonlar, ara = 
         {disaAd && <span className="ml-auto flex gap-2"><IsDugme boy="kucuk" simge={Download} is={() => excelIndir(disaAd, tumKolonlar, sonuc)}>Excel</IsDugme><IsDugme boy="kucuk" simge={FileText} is={() => pdfIndir(disaAd, ben.site_ad, tumKolonlar, sonuc)}>PDF</IsDugme></span>}
       </div>}
       {!sonuc.length ? <Bos baslik="Aramanıza uyan kayıt yok." eylem={<div className="flex flex-wrap justify-center gap-2">{q.trim() && bulunamadi?.(q.trim())}<Dugme onClick={() => { setQ(''); setF({}) }}>Aramayı temizle</Dugme></div>} /> : <>
-        <div className="hidden overflow-x-auto md:block">
+        <div className="relative hidden overflow-x-auto md:block">
           <table className="w-full text-left">
             <thead><tr className="border-b text-sm text-soluk">{kolonlar.map(k => <th key={k.baslik} scope="col" className={cx('whitespace-nowrap px-3 py-2.5 font-medium first:pl-5 last:pr-5', sag(k) && 'text-right')}>{k.baslik}</th>)}{islem && <th scope="col" className="pr-5"><span className="sr-only">İşlemler</span></th>}</tr></thead>
             <tbody>{sonuc.slice(0, n).map((s, i) => <tr key={anahtar(s, i)} className="border-b last:border-0 hover:bg-yuzey2/60">{kolonlar.map((k, j) => <td key={k.baslik} className={cx('px-3 py-2.5 first:pl-5 last:pr-5', sag(k) && 'whitespace-nowrap text-right tabular-nums')}>{j === 0 && tikla ? <button type="button" className="min-h-9 text-left font-semibold text-anametin underline-offset-4 hover:underline" onClick={() => tikla(s)}>{h(k, s)}</button> : h(k, s)}</td>)}{islem && <td className="py-1.5 pr-5"><div className="flex justify-end gap-2">{islem(s)}</div></td>}</tr>)}</tbody>

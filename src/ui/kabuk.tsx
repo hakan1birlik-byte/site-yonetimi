@@ -45,12 +45,12 @@ export function Kabuk({ children }: { children: ReactNode }) {
       <aside className="yazdirma sticky top-0 hidden h-dvh flex-col border-r lg:flex"><div className="flex h-16 items-center px-5">{marka}</div>{menu}{alt}</aside>
       {acik && <Cekmece kapat={() => setAcik(false)}><div className="flex h-16 items-center justify-between pl-5 pr-2">{marka}<SimgeDugme etiket="Menüyü kapat" simge={X} onClick={() => setAcik(false)} /></div>{menu}{alt}</Cekmece>}
       <div className="min-w-0">
-        <header className="yazdirma sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-zemin px-4 lg:h-16 lg:border-0 lg:px-8"><span className="min-w-0 flex-1 lg:invisible">{marka}</span>{DEMO && <span className="rounded-md bg-uyariacik px-2 py-0.5 text-sm font-semibold text-uyari">DEMO</span>}
+        <header className="yazdirma sticky top-0 z-20 box-content flex h-14 items-center gap-2 border-b bg-zemin px-4 pt-[env(safe-area-inset-top)] lg:h-16 lg:border-0 lg:px-8"><span className="min-w-0 flex-1 lg:invisible">{marka}</span>{DEMO && <span className="rounded-md bg-uyariacik px-2 py-0.5 text-sm font-semibold text-uyari">DEMO</span>}
           <button type="button" onClick={() => setBild(true)} aria-label={`Bildirimler, ${okunmamis} okunmamış`} className="relative grid size-11 place-items-center rounded-kontrol hover:bg-yuzey2"><Bell className="size-5" aria-hidden />{okunmamis > 0 && <span className="absolute right-0.5 top-0.5 min-w-5 rounded-full bg-kotu px-1 text-center text-[12px] font-bold leading-5 text-zemin">{okunmamis > 9 ? '9+' : okunmamis}</span>}</button></header>
         {!cevrim && <p role="alert" className="bg-uyariacik px-4 py-2 text-center font-semibold text-uyari">İnternet bağlantısı yok. Yazdıklarınız kaybolmaz ama bağlantı gelene kadar kayıt yapılamaz.</p>}
         <main id="icerik" tabIndex={-1} className="mx-auto max-w-[1240px] px-4 pb-28 pt-5 outline-none lg:px-8 lg:pb-12 lg:pt-1">{yer.pathname === '/' && <BildirimKarti />}{children}</main>
       </div>
-      <nav aria-label="Hızlı menü" className="yazdirma fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-yuzey pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Hızlı menü" className="yazdirma fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-yuzey pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden">
         {ALT[ben.rol].map(y => { const [, ad, S] = hepsi.find(m => m[0] === y)!; return <NavLink key={y} end={y === '/'} to={y} className={({ isActive }) => cx('flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] font-medium', isActive ? 'text-anametin' : 'text-soluk')}>{({ isActive }) => <><span className={cx('rounded-lg px-3.5 py-0.5', isActive && 'bg-anaacik')}><S className="size-6" aria-hidden /></span>{KISA[y] ?? ad}</>}</NavLink> })}
         <button type="button" onClick={() => setAcik(true)} className="flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] font-medium text-soluk"><span className="py-0.5"><Menu className="size-6" aria-hidden /></span>Menü</button>
       </nav>
@@ -70,5 +70,5 @@ function NobetMenu() {
 function Cekmece({ children, kapat }: { children: ReactNode; kapat: () => void }) {
   const [d, setD] = useState<HTMLDialogElement | null>(null)
   useEffect(() => { d?.showModal() }, [d])
-  return <dialog ref={setD} aria-label="Menü" onCancel={kapat} onClick={e => e.target === d && kapat()} className="m-0 h-dvh max-h-none w-[min(300px,86vw)] flex-col bg-zemin p-0 open:flex">{children}</dialog>
+  return <dialog ref={setD} aria-label="Menü" onCancel={kapat} onClick={e => e.target === d && kapat()} className="m-0 h-dvh max-h-none w-[min(300px,86vw)] flex-col bg-zemin p-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] open:flex">{children}</dialog>
 }

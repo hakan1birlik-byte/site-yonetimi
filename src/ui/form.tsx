@@ -75,7 +75,7 @@ export const Gerekce = ({ baslik, alt, is, kapat, sonra, dugme = 'İptal et' }: 
 /** Silme ve benzeri onaylar */
 export function Onay({ baslik, children, is, kapat, sonra, dugme }: { baslik: string; children: ReactNode; is: () => Promise<unknown>; kapat: () => void; sonra?: () => void; dugme: string }) {
   const { dene } = useBildir(); const [b, setB] = useState(false)
-  return <Pencere baslik={baslik} kapat={kapat} ayak={<><Dugme onClick={kapat}>Vazgeç</Dugme><Dugme tur="tehlike" bekliyor={b} onClick={async () => { setB(true); if (await dene(is, 'İşlem tamamlandı.')) { sonra?.(); kapat() } else setB(false) }}>{dugme}</Dugme></>}>{children}</Pencere>
+  return <Pencere kucuk baslik={baslik} kapat={kapat} ayak={<><Dugme onClick={kapat}>Vazgeç</Dugme><Dugme tur="tehlike" bekliyor={b} onClick={async () => { setB(true); if (await dene(is, 'İşlem tamamlandı.')) { sonra?.(); kapat() } else setB(false) }}>{dugme}</Dugme></>}>{children}</Pencere>
 }
 
 function SifreGirdi(p: InputHTMLAttributes<HTMLInputElement>) {

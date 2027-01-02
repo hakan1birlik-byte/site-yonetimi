@@ -73,14 +73,14 @@ export function Durumlu<T>({ v, children }: { v: { veri?: T; hata?: string; yukl
   return <>{v.hata && <div className="mb-4"><Uyari ton="kotu" eylem={<Dugme boy="kucuk" onClick={v.yenile}>Tekrar dene</Dugme>}>{v.hata} Ekrandaki bilgiler eski olabilir.</Uyari></div>}{children(v.veri)}</>
 }
 
-export function Pencere({ baslik, alt, kapat, children, genis, ayak }: { baslik: ReactNode; alt?: ReactNode; kapat: () => void; children: ReactNode; genis?: boolean; ayak?: ReactNode }) {
+export function Pencere({ baslik, alt, kapat, children, genis, kucuk, ayak }: { baslik: ReactNode; alt?: ReactNode; kapat: () => void; children: ReactNode; genis?: boolean; /** kısa onay sorusu: telefonda da küçük kalır */ kucuk?: boolean; ayak?: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null), id = useId(); const k = useRef(kapat); k.current = kapat
   useEffect(() => { const d = r.current!; const onceki = document.activeElement as HTMLElement | null; d.showModal(); return () => { d.close(); onceki?.focus?.() } }, [])
   return (
-    <dialog ref={r} aria-labelledby={id} onCancel={e => { e.preventDefault(); k.current() }} className={cx('m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-kart bg-yuzey p-0 shadow-xl open:flex', genis ? 'max-w-4xl' : 'max-w-lg')}>
-      <header className="flex items-start justify-between gap-3 border-b py-3 pl-5 pr-3"><div className="pt-1.5"><h2 id={id} className="text-lg font-semibold">{baslik}</h2>{alt && <p className="text-sm text-soluk">{alt}</p>}</div><SimgeDugme etiket="Kapat" simge={X} onClick={kapat} /></header>
-      <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-      {ayak && <footer className="flex flex-wrap justify-end gap-2 border-t p-4">{ayak}</footer>}
+    <dialog ref={r} aria-labelledby={id} onCancel={e => { e.preventDefault(); k.current() }} className={cx('pencere', kucuk ? 'pencere-kucuk' : genis && 'pencere-genis')}>
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b py-3 pl-5 pr-3"><div className="pt-1.5"><h2 id={id} className="text-lg font-semibold">{baslik}</h2>{alt && <p className="text-sm text-soluk">{alt}</p>}</div><SimgeDugme etiket="Kapat" simge={X} onClick={kapat} /></header>
+      <div className="pencere-icerik">{children}</div>
+      {ayak && <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t p-4">{ayak}</footer>}
     </dialog>
   )
 }
